@@ -254,7 +254,7 @@ h1 {
   isolation: isolate;
   background-color: var(--lemon);
 }
-.art::before, .portrait::before, body::before {
+.art::before, body::before {
   --cell: clamp(36px, 3.65vw, 70px);
   position: absolute;
   content: "";
@@ -463,7 +463,7 @@ h2 {
 .columns strong { font-size: 1.17em; }
 .columns div::after {
   content: "";
-  height: calc((100% - 3.6em) * var(--minutes) / 100);
+  height: calc((100% - 4.8em) * var(--minutes) / 100);
   margin-block: .38em;
   background: currentColor;
 }
@@ -472,7 +472,7 @@ h2 {
   box-sizing: border-box;
   background: repeating-linear-gradient(-55deg, transparent 0 5px, currentColor 5px 7px);
 }
-.columns span { order: 1; }
+.columns span { order: 1; line-height: 1.12; white-space: nowrap; }
 .cutoff-chart { gap: clamp(14px, 2svh, 20px); }
 .cutoff-chart .display-number { font-size: min(25cqi, 14svh, 155px); gap: .14em; }
 .cutoff-chart .icon { height: .72em; width: .76em; }
@@ -647,18 +647,13 @@ h2 {
   aspect-ratio: 1;
   width: 100%;
   border: 1px solid var(--text);
-  background-color: #f7f7ef;
+  background-color: var(--surface);
 }
-.portrait::before {
-  mask-image: radial-gradient(ellipse at 50% 46%, transparent 45%, black 82%);
-}
-.portrait .cross { z-index: 2; }
 .portrait img {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
-  mix-blend-mode: multiply;
 }
 
 /* Navigation */

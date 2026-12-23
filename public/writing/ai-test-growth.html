@@ -80,8 +80,8 @@
           <figcaption class="mono">Web test suite · 2026</figcaption>
           <div class="illustration-number">+32.3%</div>
           <div class="chart-pair">
-            <div style="--fraction:75.58%"><span>January</span><b>61,824</b></div>
-            <div><span>December</span><b>81,804</b></div>
+            <div style="--fraction:75.58%"><span>January 2026</span><b>61,824</b></div>
+            <div><span>December 2026</span><b>81,804</b></div>
           </div>
           <p class="aside-note">19,980 additional tests · Same 37 machines</p>
         </figure>
@@ -91,24 +91,24 @@
             <p class="mono">In this essay</p>
             <a href="#cost">The cost of a small setup step</a>
             <a href="#measurement">Two clocks for one test suite</a>
-            <a href="#regression">The bump in July</a>
+            <a href="#regression">The July 2026 slowdown</a>
         </nav>
         <div class="chapters">
           <section id="cost">
             <h2>The cost of a small setup step</h2>
-            <p>As developers adopted AI coding tools, Vidio’s web test suite grew from 61,824 tests in January 2026 to 81,804 in December. I wanted to know how much of our build time went into preparing data before any assertion ran.</p>
+            <p>As developers adopted AI coding tools, Vidio’s web test suite grew from 61,824 tests on 29 January 2026 to 81,804 on 11 December 2026. I wanted to know how much of our build time went into preparing data before any assertion ran.</p>
             <p>Imagine a test needs a film title. Its setup creates a film, a category, a cast and a collection of related records. Only the title matters to the assertion. When that setup is shared, a little unnecessary work can spread across hundreds of tests.</p>
           </section>
           <section id="measurement">
             <h2>Two clocks for one test suite</h2>
-            <p>I used AI coding agents to simplify setup across <strong>36 files</strong>. Adding up the execution times of the individual tests, the total fell from <strong>4.37 to 3.73 hours</strong> per run. That’s a 14.6% reduction.</p>
+            <p>I used AI coding agents to simplify setup across <strong>36 files</strong>. Between 23 and 27 July 2026, the sum of the individual test times fell from <strong>4.37 to 3.73 hours</strong> per run. That’s a 14.6% reduction.</p>
             <p>Developers didn’t suddenly get 38 minutes back every time they pushed. The tests ran in parallel. Their wait depended on the slowest machine and all the other work in the build.</p>
             <p>That’s why I tracked both the total work and the time people waited. Knapsack helped me distribute the work across the same 37 machines. A limit on the slowest test file helped us catch a different kind of problem.</p>
           </section>
           <section id="regression">
-            <h2>The bump in July</h2>
-            <p>Median CI time went from 14.7 minutes early in 2026 to 16.7 in July. A dependency change was one reason. A teammate and I tracked it down together. Even during that slowdown, builds took 44% less time than in the December 2025 comparison.</p>
-            <p>By the fourth quarter through December 11, the median was <strong>12.7 minutes</strong>. When reviewing a new test today, I ask two questions. What behavior would go unprotected without it? How much work does it ask every future build to do?</p>
+            <h2>The July 2026 slowdown</h2>
+            <p>Median CI time rose from 14.7 minutes in January–February 2026 to 16.7 minutes in July 2026. A teammate and I traced part of the slowdown to a dependency change. Even then, builds took 44% less time than in December 2025.</p>
+            <p>From 1 October to 11 December 2026, the median was <strong>12.7 minutes</strong>. When reviewing a new test today, I ask two questions. What behavior would go unprotected without it? How much work does it ask every future build to do?</p>
             <p><a href="../index.html#ci">Compare all five CI measurements</a>.</p>
           </section>
         </div>

@@ -14,7 +14,7 @@ Scroll one slide at a time, swipe horizontally, use the left and right arrow key
 
 The [case studies](https://jovinisme.github.io/home/#cases) cover engineering leadership, product delivery and security. The [essays](https://jovinisme.github.io/home/#writing) include [why I removed automatic retries](https://jovinisme.github.io/home/writing/automatic-retries.html) and [what I learned from two Rails 8.1 rollouts](https://jovinisme.github.io/home/writing/rails-upgrade.html). The broadcast simulation and fee example run locally using illustrative data.
 
-In [Beyond engineering](https://jovinisme.github.io/home/journal/), I write about training at home, reading about human behavior, choosing difficult problems, and what I value in a manager. The journal includes my travel photograph and two AI-generated illustrations of training and reading.
+In [Beyond engineering](https://jovinisme.github.io/home/journal/), I write about training at home, reading about human behavior, choosing difficult problems, and what I value in a manager. The journal includes four travel photographs, a mountain portrait in Leadership and two AI-generated illustrations of training and reading.
 
 ## Work locally
 
@@ -29,11 +29,11 @@ Visit [localhost:3000](http://localhost:3000/). The Docker alternative is `docke
 
 - Edit the stories, dates and résumé in [public/index.html](public/index.html). Chart values and their labels live alongside the stories. Both résumé formats use the same name, role, contact information, summary and experience in the print layout.
 - Edit the standalone articles in [case-studies](public/case-studies/) and [writing](public/writing/). Each page includes its own description, structured data, section links and related reading.
-- The [journal](public/journal/index.html) and [its stylesheet](public/journal/journal.css) use local images. The same images link to individual entries from the portfolio. Instagram opens via a plain link, so the site works without third-party scripts or API credentials.
+- The [journal](public/journal/index.html) uses local images. The Travel [photo viewer](public/journal/photos.js) supports swipes, arrow keys and Escape. Without JavaScript each travel photo opens directly. Instagram opens via a plain link, so the site works without third-party scripts or API credentials.
 - [styles.css](public/styles.css) contains the shared layout, [sections.css](public/sections.css) styles the new sections, [reading.css](public/reading.css) styles the articles and [print.css](public/print.css) lays out the résumé.
 - [deck.js](public/deck.js) handles slide navigation. [theme.js](public/theme.js) applies the same theme preference across the site and aligns direct links after fonts load. The cover loop, broadcast and article interactions live in [knot.js](public/knot.js), [broadcast.js](public/broadcast.js) and [reading.js](public/reading.js).
 - [angelico.svg](public/angelico.svg) is the full logo for the header, social preview and home screen. [mark.svg](public/mark.svg) is the smaller favicon.
-- Run `npm run assets` with Google Chrome installed after changing the copy, cover, logo or print layout. Review both résumé files, the social images including [article previews](public/previews/), touch icon and fallback graphic before committing them.
+- Run `npm run assets` with Google Chrome installed after changing the copy, cover, logo, travel photos or print layout. Review both résumé files, the [article previews](public/previews/), social image, travel thumbnails, touch icon and fallback graphic before committing them.
 
 ## Verify the site
 

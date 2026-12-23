@@ -83,7 +83,7 @@
             <div><span>2024</span><b>52 minutes</b></div>
             <div style="--fraction:24.42%"><span>Q4 2026*</span><b>12.7 minutes</b></div>
           </div>
-          <p class="aside-note">*Through 11 Dec · 85+ engineers · 37–46 runs a day</p>
+          <p class="aside-note">*Through 11 Dec 2026 · 85+ engineers · 37–46 runs a day</p>
         </figure>
       </header>
       <div class="article-content">
@@ -91,6 +91,7 @@
             <p class="mono">In this case study</p>
             <a href="#starting">Two jobs on the same day</a>
             <a href="#timeline">From one build to a team</a>
+            <a href="#performance">The last machine to finish</a>
             <a href="#lasting">Keeping the gains</a>
         </nav>
         <div class="chapters">
@@ -113,11 +114,25 @@
               <li id="m-2026-10"><time datetime="2026-10">Q4 2026</time><div><strong>Protect time on the roadmap.</strong> After working with seven teams to reserve Fridays for maintenance, I helped secure a 20% planning allowance across engineering.</div></li>
             </ol>
           </section>
+          <section id="performance">
+            <h2>The last machine to finish</h2>
+            <p>Two machines can get the same number of files and finish minutes apart. Every engineer waits for the slower one. I introduced Knapsack to balance feature tests by how long they actually took.</p>
+            <p>I also changed how Jenkins prepared and used its machines. I started workers from snapshots with the tools already installed and ran static analysis alongside the tests. I measured the wait before testing and the time the tests took separately.</p>
+            <table class="stage-times">
+              <caption class="mono">Median time by build stage</caption>
+              <thead><tr><th scope="col">Stage</th><th scope="col">9–12 Dec 2025</th><th scope="col">1 Oct – 11 Dec 2026</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Preparation</th><td style="--minutes:8.4">8.4 min</td><td style="--minutes:1.25">1.25 min</td></tr>
+                <tr><th scope="row">Parallel tests</th><td style="--minutes:18.6">18.6 min</td><td style="--minutes:9">9.0 min</td></tr>
+              </tbody>
+            </table>
+            <p>We added processing capacity in January 2026. From then through December 2026, the same <strong>37 machines</strong> handled a suite that grew from 61,824 to 81,804 tests. By 11 December 2026, the median for a successful build that quarter was <strong>12.7 minutes</strong>.</p>
+          </section>
           <section id="lasting">
             <h2>Keeping the gains</h2>
-            <p>I introduced Knapsack to balance test work across machines using actual runtimes. I built a linter to flag recurring sources of flakiness. We went from <a href="../writing/automatic-retries.html">two retries to one, then zero</a>. I set thresholds so a slowdown would reach the team responsible for the code.</p>
-            <p>In November, an alert flagged a slow test file. The owning team split it themselves. That mattered to me as much as a shorter build. The next fix could happen without me in the room.</p>
-            <p>Developer productivity eventually became part of DevOps. Today the work serves a <strong>118-person engineering organization</strong>. The web build finished in a median of 12.7 minutes late in 2026, even as the suite grew from 61,824 to 81,804 tests on the same 37 machines.</p>
+            <p>I built a shared linter to catch recurring causes of flaky tests and brought <a href="../writing/automatic-retries.html">automatic retries down from two to zero</a>. To keep the build fast, I set a daily check that alerted the owning team when a single test file took 200 seconds or more.</p>
+            <p>In November 2026, an alert flagged a slow file. The team split it themselves. That mattered to me as much as a shorter build. The next fix could happen without me in the room.</p>
+            <p>Developer productivity eventually became part of DevOps. Today the work serves a <strong>118-person engineering organization</strong>.</p>
             <p><a href="../index.html#ci">Explore the build times</a> or <a href="../index.html#planning">see what changed in planning</a>.</p>
           </section>
         </div>

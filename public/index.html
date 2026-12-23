@@ -185,7 +185,7 @@
         <h2 id="ci-title">52 minutes <br>down to 12.7.</h2>
         <div class="prose">
           <p>For years, several teams made web builds faster, only to see the gains fade as the test suite grew. By 2024 the median wait was <strong>52 minutes</strong>.</p>
-          <p>Some tests never ran. Others passed only on retry. I balanced the workload, built a linter for recurring causes of flaky tests and cut <a href="./writing/automatic-retries.html">automatic retries from two to zero</a>.</p>
+          <p>Some tests never ran. Others passed only on retry. I <a href="./case-studies/developer-productivity.html#performance">rebalanced the work across machines</a>, tuned CPU limits and built a linter to prevent repeat failures. I cut <a href="./writing/automatic-retries.html">automatic retries from two to zero</a>.</p>
         </div>
         <p class="stack mono">85+ engineers · 37–46 runs a day</p>
       </div>
@@ -202,7 +202,7 @@
       </figure>
       <div class="takeaway">
         <h3>Nearly 33% more tests. <br>Same 37 machines.</h3>
-        <p>As developers adopted AI, <a href="./writing/ai-test-growth.html">the suite grew</a> from <strong>61,824 to 81,804 tests</strong> between January and December 2026. Even during July’s slowdown, builds took <strong>44% less time</strong> than in December 2025.</p>
+        <p>As developers adopted AI, <a href="./writing/ai-test-growth.html">the suite grew</a> from <strong>61,824 to 81,804 tests</strong> between January 2026 and December 2026. Even during the July 2026 slowdown, builds took <strong>44% less time</strong> than in December 2025.</p>
       </div>
     </section>
 
@@ -249,7 +249,7 @@
           <div class="bar" style="--minutes:313.6"><span>Before</span><strong>5h 14m</strong></div>
           <div class="bar" style="--minutes:46.3"><span>After</span><strong>46m</strong></div>
         </div>
-        <p class="chart-note">Successful refreshes in 2026 · 43 runs in October–November and 7 in December.</p>
+        <p class="chart-note">Successful refreshes · 43 in October–November 2026 and 7 in December 2026.</p>
       </figure>
       <div class="takeaway">
         <h3>About $7,900 less <br>per year.</h3>
@@ -271,10 +271,10 @@
         <figcaption class="mono">Full image build · median minutes</figcaption>
         <div class="display-number">71%<svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></div>
         <div class="columns">
-          <div style="--minutes:95.4"><strong>95.4</strong><span>Dec ’25</span></div>
-          <div style="--minutes:79.5"><strong>79.5</strong><span>Jan ’26</span></div>
-          <div style="--minutes:36"><strong>36.0</strong><span>Feb–May</span></div>
-          <div style="--minutes:27.3"><strong>27.3</strong><span>Aug–Dec</span></div>
+          <div style="--minutes:95.4"><strong>95.4</strong><span>Dec <br>2025</span></div>
+          <div style="--minutes:79.5"><strong>79.5</strong><span>Jan <br>2026</span></div>
+          <div style="--minutes:36"><strong>36.0</strong><span>Feb–May <br>2026</span></div>
+          <div style="--minutes:27.3"><strong>27.3</strong><span>Aug–Dec <br>2026</span></div>
         </div>
         <p class="chart-note">Includes queue time and setup · December 2025 to 11 December 2026.</p>
       </figure>
@@ -290,7 +290,7 @@
         <h2 id="assets-title">Nine minutes <br>to 74 seconds.</h2>
         <div class="prose">
           <p>A teammate found a faster way to compile our web assets. I replaced the part of our Rails toolchain that blocked the switch and completed the migration.</p>
-          <p>In everyday development, the median time to prepare assets for a branch build fell from <strong>11.9 to 7.7 minutes</strong> between September and October 2026.</p>
+          <p>For branch builds, median asset preparation fell from <strong>11.9 minutes in September 2026</strong> to <strong>7.7 minutes in October 2026</strong>.</p>
         </div>
         <p class="stack mono">Webpack to Rspack · Ruby on Rails</p>
       </div>
@@ -322,17 +322,17 @@
       <figure class="visual cutoff-chart">
         <figcaption class="mono">Releases missed for lack of time</figcaption>
         <div class="display-number">51 <svg class="icon" aria-label="to" role="img"><use href="#arrow"/></svg> 16</div>
-        <div class="legend"><span>2024</span><span>2026 to 11 Dec</span></div>
+        <div class="legend"><span>2024</span><span>To 11 Dec 2026</span></div>
         <dl class="quarters">
           <div><dt>Q1</dt><dd style="--count:15"><span>2024</span>15</dd><dd style="--count:9"><span>2026</span>9</dd></div>
           <div><dt>Q2</dt><dd style="--count:12"><span>2024</span>12</dd><dd style="--count:4"><span>2026</span>4</dd></div>
           <div><dt>Q3</dt><dd style="--count:21"><span>2024</span>21</dd><dd style="--count:2"><span>2026</span>2</dd></div>
-          <div><dt>Q4</dt><dd style="--count:3"><span>2024</span>3</dd><dd style="--count:1"><span>2026 to 11 Dec</span>1</dd></div>
+          <div><dt>Q4</dt><dd style="--count:3"><span>2024</span>3</dd><dd style="--count:1"><span>2026 (partial)</span>1</dd></div>
         </dl>
       </figure>
       <div class="takeaway">
         <h3>69 hours to 33.</h3>
-        <p>In Q4 2024, three out of four changes reached production within <strong>68.6 hours</strong> of merging. In Q4 2026 through 11 December, that fell to <strong>33.3 hours</strong>.</p>
+        <p>In Q4 2024, three out of four changes reached production within <strong>68.6 hours</strong> of merging. From 1 October to 11 December 2026, that fell to <strong>33.3 hours</strong>.</p>
       </div>
     </section>
 
@@ -392,7 +392,7 @@
             <dd style="--minutes:10.4"><span>After</span>10.4</dd>
           </div>
         </dl>
-        <p class="chart-note">2026 · Web compares March with April–December. Mobile compares pre-launch tests with October–December.</p>
+        <p class="chart-note">Web · March 2026 vs. April–December 2026. <br>Mobile · Before rollout vs. October–December 2026.</p>
       </figure>
       <div class="takeaway">
         <h3>One fix for seven pipelines.</h3>
@@ -429,7 +429,7 @@
       </figure>
       <div class="takeaway">
         <h3>Fewer broken builds.</h3>
-        <p>Shared checks flagged risky test patterns before merge. Failed or unstable builds on the main branch fell from <strong>23% in February–May to 9% in July–November 2026</strong>.</p>
+        <p><a href="./writing/automatic-retries.html#prevention">Shared checks</a> flagged risky tests before merge. Failed or unstable builds on the main branch fell from <strong>23% in February–May 2026 to 9% in July–November 2026</strong>.</p>
       </div>
     </section>
 
@@ -453,7 +453,7 @@
       </figure>
       <div class="takeaway">
         <h3>Time to fix what kept breaking.</h3>
-        <p><strong>20 of 47</strong> respondents flagged too little time for technical debt. I helped seven teams set aside Fridays for maintenance and secured support for a <strong>20% roadmap reserve</strong> in Q4.</p>
+        <p><strong>20 of 47</strong> respondents flagged too little time for technical debt. I helped seven teams set aside Fridays for maintenance and secured support for a <strong>20% roadmap reserve</strong> in Q4 2026.</p>
       </div>
     </section>
 
@@ -700,7 +700,7 @@
         </div>
       </div>
       <div class="portrait">
-        <img src="./jovin-angelico.jpg" width="1254" height="1254" alt="AI-generated portrait of Jovin Angelico" loading="lazy">
+        <img src="./jovin-angelico.jpg" width="1280" height="1280" alt="Jovin Angelico wearing glasses and a dark coat, seated in a row of orange chairs" loading="lazy">
         <span class="cross top-left"></span><span class="cross top-right"></span>
       </div>
     </section>
@@ -718,9 +718,9 @@
       <h3>Developer productivity and engineering leadership</h3>
       <ul>
         <li>Proposed and founded Vidio’s developer productivity team, now part of DevOps, serving <strong>118 engineers</strong>. Coached three engineers and used 47 survey responses to help secure <strong>20% of roadmap capacity</strong> for maintenance.</li>
-        <li>Cut median web CI from <strong>52 to 12.7 minutes</strong> for <strong>85+ engineers</strong> (2024–26). Balanced tests with Knapsack, cut retries from two to zero and built a linter to prevent repeat failures. As AI adoption grew, the suite expanded nearly 33% on the same 37 machines.</li>
+        <li>Cut median web CI from <strong>52 to 12.7 minutes</strong> for <strong>85+ engineers</strong> (2024–2026). Balanced tests with Knapsack, cut retries from two to zero and built a linter to prevent repeat failures. As AI adoption grew, the suite expanded nearly 33% on the same 37 machines.</li>
         <li>Redesigned Jenkins release builds, cutting median time <strong>71%</strong> from 95.4 to 27.3 minutes. Completed a migration to Rspack that made full asset compilation <strong>7.3× faster</strong> in a benchmark.</li>
-        <li>Cut web, iOS and Android check times by <strong>35–49%</strong>. Missed deployments fell from 51 in 2024 to 16 in 2026 through 11 December. Q4 merge-to-production time (p75) fell from 68.6 to 33.3 hours over the same years.</li>
+        <li>Cut web, iOS and Android check times by <strong>35–49%</strong>. Missed deployments fell from 51 in 2024 to 16 through 11 December 2026. Q4 merge-to-production time (p75) fell from 68.6 hours in 2024 to 33.3 hours in 2026.</li>
       </ul>
       <h3>Reliability and cloud costs</h3>
       <ul>

@@ -74,7 +74,7 @@
           <p class="kicker mono">Essay <span>/</span> Testing</p>
           <h1>Why I removed automatic test retries</h1>
           <p class="lead">If a test fails and passes on the same code five minutes later, which result should an engineer believe?</p>
-          <p class="byline mono">Jovin Angelico <span>/</span> 2 min read</p>
+          <p class="byline mono">Jovin Angelico <span>/</span> 3 min read</p>
         </div>
         <figure class="illustration retry">
           <figcaption class="mono">Unit-test workers needing a retry</figcaption>
@@ -88,7 +88,8 @@
             <p class="mono">In this essay</p>
             <a href="#rerun">A green build with a long history</a>
             <a href="#sequence">Two retries, then one, then zero</a>
-            <a href="#prevention">One flaky test, many possible copies</a>
+            <a href="#prevention">What made a test flaky?</a>
+            <a href="#machines">When the machine mattered</a>
             <a href="#signal">The number I watched next</a>
         </nav>
         <div class="chapters">
@@ -108,31 +109,53 @@
             </ol>
           </section>
           <section id="prevention">
-            <h2>One flaky test, many possible copies</h2>
-            <p>Two tests can pass on their own and fail when they compete for the same network port. I could change the port in one test. What would stop the next engineer from copying that pattern into a new file?</p>
-            <p>I traced recurring failures to patterns in the test code. Then I built a shared linter to flag those patterns and explain the risk while the next engineer was still writing the test.</p>
+            <h2>What made a test flaky?</h2>
+            <p>Imagine a test that passes every day until a random name happens to be one character too long. A retry generates a shorter name. The build turns green and the one useful clue disappears.</p>
+            <p>We used Faker, a Ruby gem that generates sample data, in our Rails tests. I wanted to be able to reproduce a failure with the exact same inputs. In December 2025, I added a rule to our shared linter to prevent new uses of Faker. In January 2026, I removed it from <strong>313 files</strong>.</p>
+            <p>I looked for the assumption behind each failure. Where the pattern was visible in code, I taught the linter to flag it and explain why. To find dependencies between tests, I ran them alone, in different orders and in parallel.</p>
             <div class="lint-examples">
-              <h3 class="mono">What the linter catches</h3>
+              <h3 class="mono">Seven ways a test can surprise you</h3>
               <details>
-                <summary>Hardcoded ports</summary>
-                <p>Two parallel workers both try to start a server on the same port. Letting the operating system assign each server an available port avoids the collision.</p>
+                <summary>Random data</summary>
+                <p>For a name with a 50-character limit, I use one example with 50 characters and another with 51. Both sides of the boundary get tested on every run.</p>
               </details>
               <details>
-                <summary>Random test data</summary>
-                <p>A generated name occasionally exceeds a field’s length limit. Explicit examples at and just over that limit make both outcomes reproducible.</p>
+                <summary>Time-sensitive assertions</summary>
+                <p>A subscription created just before midnight can be a day old by the time a test checks its date. I freeze the clock and move it explicitly across the expiry boundary.</p>
+              </details>
+              <details>
+                <summary>Ordering assumptions</summary>
+                <p>Two records can have the same timestamp. If the order matters, I give the query a tie-breaker. If it doesn’t, I check that the right records came back in any order.</p>
+              </details>
+              <details>
+                <summary>Hardcoded IDs</summary>
+                <p>A test expects the next user to have ID 1. Run another test first and the database might assign 42. I use the ID of the user the test actually created.</p>
+              </details>
+              <details>
+                <summary>Shared resources</summary>
+                <p>Two workers can try to start servers on the same port. I let the operating system assign a free port to each server. For global settings, I restore the previous value when the test finishes.</p>
+              </details>
+              <details>
+                <summary>Incomplete setup</summary>
+                <p>A test passes only after another example creates a record it needs. Running it alone or changing the execution order exposes that dependency. I make the test create its own prerequisites.</p>
               </details>
               <details>
                 <summary>Fixed waits</summary>
-                <p>A test waits one second for a button to appear. On a busy machine that may be too short. Waiting for the button itself, with a timeout, also lets a fast run finish sooner.</p>
+                <p>A test waits one second for a button to appear. On a busy machine that can be too short. I wait for the button itself, with a timeout, so a fast run can also finish sooner.</p>
               </details>
             </div>
-            <p>In December 2025, I added a rule to prevent new uses of a random data generator. In January, I removed the existing uses across <strong>313 files</strong>. The rule protected that cleanup as other teams wrote new tests.</p>
-            <p>Some failures needed product knowledge. I filed 34 issues with the teams that owned those tests. By December 2026, they had closed 32.</p>
+            <p>Some failures needed product knowledge. In November–December 2025, I filed 34 issues with the teams that owned those tests. By December 2026, they had closed 32.</p>
+          </section>
+          <section id="machines">
+            <h2>When the machine mattered</h2>
+            <p>Once we stopped retrying tests, I could see which failures clustered on busy machines. Selenium kept timing out while it waited for a page to respond. The browser and the application were competing for CPU time on the same machine.</p>
+            <p>I raised the Docker CPU limit for feature tests. My April 2026 notes show flaky failures in <strong>4 of 10 builds before the change and 1 of 10 afterward</strong>. It was a small sample, but it changed what I check first when a test times out. Does the machine have enough resources to do the work?</p>
+            <p>I also <a href="../case-studies/developer-productivity.html#performance">changed how we prepared the machines and divided the work</a>. With 37–46 builds a day across our teams, every minute of waiting added up.</p>
             <blockquote>I wanted engineers to trust the first green build. It took almost a year to remove the last retry.</blockquote>
           </section>
           <section id="signal">
             <h2>The number I watched next</h2>
-            <p>In 2026, the share of failed or unstable builds on our main branch fell from <strong>23% in February–May to 9% in July–November</strong>. That figure reflects the work of everyone who fixed failures across the suite.</p>
+            <p>Across the main branch, the share of failed or unstable builds fell from <strong>23% in February–May 2026 to 9% in July–November 2026</strong>. That figure reflects the work of everyone who fixed failures across the suite.</p>
             <p>If I were doing this again, I’d start with a pair of numbers. How often did the build finish green? And how often did it finish green on the first try? The space between those answers tells you where to look.</p>
             <p><a href="../index.html#quality">See the 19-week reliability chart</a>.</p>
           </section>

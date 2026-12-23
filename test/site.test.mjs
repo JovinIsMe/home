@@ -120,6 +120,8 @@ test('personal stories are linked from the gallery and kept out of the résumé'
     assert.ok(section('beyond').includes('href="./journal/index.html#' + id + '"'), id);
   }
   assert.match(section('contact'), /journal\/index\.html#leadership/);
+  assert.match(journal, /<section id="leadership"[^]*?<img src="\.\/leadership\.jpg"/);
+  assert.doesNotMatch(journal, /href="[^"]*leadership\.jpg"|keep\.google\.com/);
   for (const page of [journal, section('beyond'), section('contact')]) {
     assert.ok(page.includes('href="https://www.instagram.com/djangelico/"'));
     assert.doesNotMatch(page, /<iframe|<script[^>]+src="https?:/);
@@ -171,12 +173,25 @@ test('the leadership story distinguishes the retry policy, one comparison and th
   const security = read('case-studies/engineering-governance.html');
   assert.match(retry, /2 retries.*1 retry.*0 retries/s);
   assert.match(retry, /11 \/ 12.*0 \/ 12/s);
-  assert.match(retry, /313 files/);
+  assert.match(retry, /Faker.*January 2026.*313 files/);
+  assert.match(retry, /Docker CPU limit.*April 2026.*4 of 10.*1 of 10.*small sample/);
   assert.match(section('principles'), /Idealism.*Persistence.*linter/s);
   assert.match(team, /approval.*?My VP trusted me/s);
   assert.equal(team.match(/<li id="m-/g).length, 6);
   assert.match(security, /26 high-confidence warnings/);
   assert.match(read('writing/rails-upgrade.html'), /solo upgrade/);
+});
+
+test('the CI stage comparison uses dated periods and bars that match the displayed minutes', () => {
+  const team = read('case-studies/developer-productivity.html');
+  const table = team.match(/<table class="stage-times">([\s\S]*?)<\/table>/)[1];
+  const periods = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/g)].slice(1);
+  assert.deepEqual(periods.map(([, date]) => date), ['9–12 Dec 2025', '1 Oct – 11 Dec 2026']);
+  const minutes = [...table.matchAll(/--minutes:([\d.]+)">([\d.]+) min/g)].map(([, bar, label]) => {
+    assert.equal(Number(bar), Number(label));
+    return Number(label);
+  });
+  assert.deepEqual(minutes, [8.4, 1.25, 18.6, 9]);
 });
 
 test('production storage and staging refresh time use independent baselines', () => {
@@ -216,11 +231,14 @@ test('the annual savings range counts storage and staging once per compute estim
 test('CI and image build reductions and quarterly release totals agree with the charts', () => {
   for (const id of ['ci', 'deployment']) {
     const data = section(id);
+    const periods = [...data.matchAll(/--minutes:[^\n]*?<span>(.*?)<\/span>/g)];
+    for (const [, label] of periods) assert.match(label, /\b20\d{2}\b/, id + ' date ' + label);
     const minutes = [...data.matchAll(/--minutes:([\d.]+)"[^\n]+?<strong>([\d.]+)/g)].map(([, value, label]) => {
       assert.equal(Number(value), Number(label));
       return Number(value);
     });
     assert.ok(minutes.length > 1);
+    assert.equal(periods.length, minutes.length);
     const reduction = Math.round(100 * (1 - minutes.at(-1) / minutes[0]));
     assert.ok(data.includes('class="display-number">' + reduction + '%'));
     assert.ok(metric(id).includes('class="metric">' + reduction + '%'));

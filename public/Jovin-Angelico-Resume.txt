@@ -16,9 +16,9 @@ Applied AI and product delivery
 
 Developer productivity and engineering leadership
 - Proposed and founded Vidio’s developer productivity team, now part of DevOps, serving 118 engineers. Coached three engineers and used 47 survey responses to help secure 20% of roadmap capacity for maintenance.
-- Cut median web CI from 52 to 12.7 minutes for 85+ engineers (2024–26). Balanced tests with Knapsack, cut retries from two to zero and built a linter to prevent repeat failures. As AI adoption grew, the suite expanded nearly 33% on the same 37 machines.
+- Cut median web CI from 52 to 12.7 minutes for 85+ engineers (2024–2026). Balanced tests with Knapsack, cut retries from two to zero and built a linter to prevent repeat failures. As AI adoption grew, the suite expanded nearly 33% on the same 37 machines.
 - Redesigned Jenkins release builds, cutting median time 71% from 95.4 to 27.3 minutes. Completed a migration to Rspack that made full asset compilation 7.3× faster in a benchmark.
-- Cut web, iOS and Android check times by 35–49%. Missed deployments fell from 51 in 2024 to 16 in 2026 through 11 December. Q4 merge-to-production time (p75) fell from 68.6 to 33.3 hours over the same years.
+- Cut web, iOS and Android check times by 35–49%. Missed deployments fell from 51 in 2024 to 16 through 11 December 2026. Q4 merge-to-production time (p75) fell from 68.6 hours in 2024 to 33.3 hours in 2026.
 
 Reliability and cloud costs
 - Coordinated six teams to reclaim 253 GiB (24%) in production PostgreSQL in six weeks, postponing a costly upgrade while keeping the service online.

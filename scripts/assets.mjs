@@ -1,4 +1,4 @@
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -110,6 +110,24 @@ try {
     }
   });
   await page.screenshot({ path: fileURLToPath(asset('previews/journal.png')) });
+
+  // Keep the full travel photos available for the viewer and high-density screens.
+  for (const name of ['walk', 'gateway', 'lake']) {
+    const photo = await readFile(asset('journal/' + name + '.jpg'));
+    const thumbnail = await page.evaluate(async source => {
+      const image = new Image();
+      image.src = 'data:image/jpeg;base64,' + source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 440;
+      canvas.height = Math.round(canvas.width * image.naturalHeight / image.naturalWidth);
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', .84).split(',')[1];
+    }, photo.toString('base64'));
+    await writeFile(asset('journal/' + name + '-small.jpg'), Buffer.from(thumbnail, 'base64'));
+  }
 } finally {
   await browser.close();
 }

@@ -6,14 +6,14 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f7f7f0">
   <title>Five days between two Rails 8.1 rollouts — Jovin Angelico</title>
-  <meta name="description" content="I handled the upgrade on my own. On March 25, I rolled it back. On March 30, I put it back into production.">
+  <meta name="description" content="I led the Rails 8.1 upgrade on my own. On 25 March 2026, I rolled it back. Five days later, I put it back into production.">
   <meta name="author" content="Jovin Angelico">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://jovinisme.github.io/home/writing/rails-upgrade.html">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://jovinisme.github.io/home/writing/rails-upgrade.html">
   <meta property="og:title" content="Five days between two Rails 8.1 rollouts — Jovin Angelico">
-  <meta property="og:description" content="I handled the upgrade on my own. On March 25, I rolled it back. On March 30, I put it back into production.">
+  <meta property="og:description" content="I led the Rails 8.1 upgrade on my own. On 25 March 2026, I rolled it back. Five days later, I put it back into production.">
   <meta property="og:image" content="https://jovinisme.github.io/home/previews/rails-upgrade.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +31,7 @@
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": "Five days between two Rails 8.1 rollouts",
-      "description": "I handled the upgrade on my own. On March 25, I rolled it back. On March 30, I put it back into production.",
+      "description": "I led the Rails 8.1 upgrade on my own. On 25 March 2026, I rolled it back. Five days later, I put it back into production.",
       "inLanguage": "en",
       "articleSection": "Writing",
       "author": {
@@ -73,22 +73,22 @@
         <div class="headline">
           <p class="kicker mono">Essay <span>/</span> Reliability</p>
           <h1>Five days between two Rails 8.1 rollouts</h1>
-          <p class="lead">I handled the upgrade on my own. On March 25, I rolled it back. On March 30, I put it back into production.</p>
+          <p class="lead">I led the Rails 8.1 upgrade on my own. On 25 March 2026, I rolled it back. Five days later, I put it back into production.</p>
           <p class="byline mono">Jovin Angelico <span>/</span> 2 min read</p>
         </div>
         <figure class="illustration rollout">
           <figcaption class="mono">Rails 8.1 · March 2026</figcaption>
           <div class="illustration-number">5 days</div>
           <div class="release-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="release-labels"><span>25 Mar<br><strong>Rolled back</strong></span><span>30 Mar<br><strong>Shipped</strong></span></div>
+          <div class="release-labels"><span>25 Mar 2026 <br><strong>Rolled back</strong></span><span>30 Mar 2026 <br><strong>Shipped</strong></span></div>
         </figure>
       </header>
       <div class="article-content">
         <nav class="contents" aria-label="In this essay">
             <p class="mono">In this essay</p>
             <a href="#why">The upgrade I owned</a>
-            <a href="#rollback">March 25</a>
-            <a href="#rollout">March 30</a>
+            <a href="#rollback">25 March 2026</a>
+            <a href="#rollout">30 March 2026</a>
         </nav>
         <div class="chapters">
           <section id="why">
@@ -97,14 +97,14 @@
             <p>I took on Rails 8.1 as a solo upgrade. I handled the compatibility changes, the rollout and the decision to roll it back when problems appeared.</p>
           </section>
           <section id="rollback">
-            <h2>March 25</h2>
+            <h2>25 March 2026</h2>
             <p>Two problems surfaced during the rollout. One affected the background workers. The other caused the application to send the same response header twice.</p>
             <p>Those failures were far apart in the application. A browser request could tell me something about the headers, but a perfectly healthy page told me very little about the jobs running in the background. I rolled back.</p>
             <p>It’s tempting to treat the amount of work already invested as a reason to keep a release live. The time I’d spent on the upgrade told me nothing about the risk of leaving it in place.</p>
           </section>
           <section id="rollout">
-            <h2>March 30</h2>
-            <p>I traced both problems, fixed them and deployed Rails 8.1 successfully <strong>five days later</strong>. The change merged on April 1.</p>
+            <h2>30 March 2026</h2>
+            <p>I traced both problems, fixed them and deployed Rails 8.1 successfully <strong>five days later</strong>. The change merged on 1 April 2026.</p>
             <p>I now think about a framework rollout in terms of the different ways the application runs. A request, a queued job and a browser’s handling of a response each deserve their own check.</p>
             <p>The question I want to answer before the next release is simple. If the home page looks fine and the background workers are broken, how quickly will I know?</p>
           </section>

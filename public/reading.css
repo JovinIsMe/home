@@ -169,6 +169,32 @@
 .chapters p + p { margin-top: 1.17em; }
 .chapters p a { text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
 .chapters p a:hover { color: var(--ink); background: var(--lemon); }
+.stage-times {
+  width: 100%;
+  margin-block: 1.75em;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: clamp(14px, 1.45vw, 20px);
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+.stage-times caption { text-align: left; color: var(--secondary); margin-bottom: .8em; }
+.stage-times tr { border-bottom: 1px solid var(--line); }
+.stage-times th, .stage-times td { padding: .8em .4em .8em 0; line-height: 1.3; }
+.stage-times thead { background: var(--ink); color: var(--paper); font-size: .9em; text-wrap: balance; }
+.stage-times thead th { padding-right: 1em; }
+.stage-times th:first-child { padding-left: .5em; }
+.stage-times td { font-weight: 600; }
+.stage-times td::after {
+  content: "";
+  display: block;
+  margin-top: .4em;
+  height: .45em;
+  width: calc(100% * var(--minutes) / 18.6);
+  background: currentColor;
+}
+.stage-times td:last-child::after { background: var(--lemon); box-shadow: inset 0 0 0 1px var(--ink); }
 blockquote {
   margin: 1.25em 0;
   color: var(--ink);
@@ -339,6 +365,7 @@ blockquote {
   .illustration { display: none; }
   .chapters { font-size: 11pt; }
   .chapters h2 { font-size: 18pt; break-after: avoid; }
+  .stage-times thead { background: none; color: inherit; }
   .chapters section + section { margin-top: 1.4em; }
   .milestones li, .calculator, .retry-steps { break-inside: avoid; }
   .milestones li { padding-block: .6em; }

@@ -249,22 +249,25 @@ test('mobile links, saved theme, email copy and menu focus', async t => {
   assert.equal(await page.locator('.copy-status').textContent(), 'Email selected for copying');
 });
 
-test('horizontal swipes navigate while vertical gestures and interactive elements are left alone', async t => {
-  const page = await visit(t, { viewport: { width: 390, height: 844 }, hasTouch: true }, '#ci');
-  await page.waitForSelector('#ci.active');
-  // Drive the same touch coordinates across engines, including desktop Firefox.
-  const swipe = (selector, dx, dy) => page.locator(selector).evaluate((element, { dx, dy }) => {
+// Drive the same touch coordinates across engines, including desktop Firefox.
+function swipe(page, selector, dx, dy) {
+  return page.locator(selector).evaluate((element, { dx, dy }) => {
     const start = { clientX: 190, clientY: 310 };
     const end = { clientX: start.clientX + dx, clientY: start.clientY + dy };
     element.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [start] }));
     element.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }), { changedTouches: [end] }));
   }, { dx, dy });
-  await swipe('#ci .narrative', -70, -180);
-  await swipe('.header-contact', -140, 5);
+}
+
+test('horizontal swipes navigate while vertical gestures and interactive elements are left alone', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 }, hasTouch: true }, '#ci');
+  await page.waitForSelector('#ci.active');
+  await swipe(page, '#ci .narrative', -70, -180);
+  await swipe(page, '.header-contact', -140, 5);
   assert.equal(page.url(), site + '#ci');
-  await swipe('#ci .narrative', -140, 5);
+  await swipe(page, '#ci .narrative', -140, 5);
   await page.waitForSelector('#database.active');
-  await swipe('#database .narrative', 140, 5);
+  await swipe(page, '#database .narrative', 140, 5);
   await page.waitForSelector('#ci.active');
 });
 
@@ -342,10 +345,14 @@ test('disabled JavaScript leaves content, links and a static illustration', { ti
   assert.equal(await page.locator('.entries section:visible').count(), 7);
   await page.check('.mark-study input');
   assert.ok(await page.locator('.mark-study input').isChecked());
+  await page.click('#travel .travel-strip a');
+  await page.waitForURL(site + 'journal/walk.jpg');
 });
 
 test('the journal supports direct links, keyboard controls and a return to the right slide', async t => {
-  const page = await visit(t, { colorScheme: 'light', viewport: { width: 390, height: 844 } }, '#beyond');
+  const page = await visit(t, {
+    colorScheme: 'light', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
+  }, '#beyond');
   await aligned(page, 'beyond');
   await page.click('.theme');
   await page.click('.journal-gallery a[href$="#travel"]');
@@ -353,6 +360,13 @@ test('the journal supports direct links, keyboard controls and a return to the r
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
   await page.locator('.travel-photo img').evaluate(img => img.decode());
+  await page.locator('.travel-strip').scrollIntoViewIfNeeded();
+  const thumbnails = await page.locator('.travel-strip img').evaluateAll(images =>
+    Promise.all(images.map(async img => {
+      await img.decode();
+      return img.currentSrc.split('/').pop();
+    })));
+  assert.deepEqual(thumbnails, ['walk-small.jpg', 'gateway-small.jpg', 'lake-small.jpg']);
   await page.click('.contents a[href="#workart"]');
   await page.waitForSelector('.contents [href="#workart"][aria-current]');
   const opacity = () => page.locator('.drawing').evaluate(el => getComputedStyle(el, '::after').opacity);
@@ -366,8 +380,59 @@ test('the journal supports direct links, keyboard controls and a return to the r
   await aligned(page, 'contact');
   await page.click('.contact-copy p a');
   await page.waitForSelector('#leadership:target');
+  const portrait = page.locator('#leadership img');
+  await portrait.evaluate(img => img.decode());
+  assert.equal(await portrait.getAttribute('src'), './leadership.jpg');
+  assert.ok(await portrait.evaluate(img => img.tabIndex < 0 && !img.closest('a, button, [role="link"], [role="button"]')));
+  const leadershipURL = page.url();
+  await portrait.click();
+  assert.equal(page.url(), leadershipURL);
+  assert.equal(await page.locator('.photo-viewer').isVisible(), false);
   await page.click('.reader-head .header-contact');
   await aligned(page, 'contact');
+});
+
+test('the Travel viewer supports keys, buttons, swipes and returning to the selected photo', async t => {
+  const page = await visit(t, { hasTouch: true }, 'journal/#travel');
+  const viewer = page.getByRole('dialog', { name: 'Travel photographs' });
+  const photos = page.locator('#travel .photo-link');
+  assert.equal(await photos.count(), 4);
+  const checkPhoto = async index => {
+    const image = viewer.locator('img');
+    await image.evaluate(img => img.decode());
+    assert.equal(await image.getAttribute('src'), await photos.nth(index).getAttribute('href'));
+    assert.equal(await image.getAttribute('alt'), await photos.nth(index).locator('img').getAttribute('alt'));
+    assert.equal(await viewer.locator('.mono').innerText(), (index + 1) + ' / 4');
+    assert.ok(await viewer.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      el.getBoundingClientRect().bottom <= innerHeight));
+  };
+  await photos.first().focus();
+  await page.keyboard.press('Enter');
+  await checkPhoto(0);
+  await page.keyboard.press('ArrowLeft');
+  await checkPhoto(3);
+  await page.keyboard.press('ArrowRight');
+  await checkPhoto(0);
+  await viewer.getByRole('button', { name: 'Next photo' }).click();
+  await checkPhoto(1);
+  await viewer.getByRole('button', { name: 'Previous photo' }).click();
+  await checkPhoto(0);
+  await page.keyboard.press('Escape');
+  await viewer.waitFor({ state: 'hidden' });
+  assert.ok(await photos.first().evaluate(link => link === document.activeElement));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await photos.nth(2).tap();
+  await checkPhoto(2);
+  await swipe(page, '.photo-frame img', -70, 180);
+  await checkPhoto(2);
+  await swipe(page, '.photo-frame img', -140, 5);
+  await checkPhoto(3);
+  await page.setViewportSize({ width: 667, height: 375 });
+  await swipe(page, '.photo-frame img', 140, 5);
+  await checkPhoto(2);
+  await viewer.getByRole('button', { name: 'Close photos' }).tap();
+  await viewer.waitFor({ state: 'hidden' });
+  assert.equal(page.url(), site + 'journal/#travel');
 });
 
 test('the live TV illustration responds to clicks and keyboard input at the original AI anchor', async t => {
@@ -429,7 +494,7 @@ test('case studies support milestone links, the fee example, and a return to the
 test('the retry story explains each guardrail with keyboard-accessible examples', async t => {
   const page = await visit(t, { viewport: { width: 320, height: 640 } }, 'writing/automatic-retries.html#prevention');
   const rules = page.locator('.lint-examples details');
-  assert.equal(await rules.count(), 3);
+  assert.equal(await rules.count(), 7);
   for (const rule of await rules.all()) {
     await rule.locator('summary').focus();
     await page.keyboard.press('Enter');
@@ -452,7 +517,7 @@ test('every article and its illustrations fit desktop, tablet and phone widths',
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       const issues = await page.evaluate(() => {
-        const check = 'body, .reader-head, .headline, .illustration, .illustration-number, .milestones, .calculator, .retry-steps, .article-end, .signature-row, section, .journal-cover, .journal-end, .entries, .contents';
+        const check = 'body, .reader-head, .headline, .illustration, .illustration-number, .milestones, .calculator, .retry-steps, .stage-times th, .stage-times td, .article-end, .signature-row, section, .journal-cover, .journal-end, .entries, .contents, .leadership-quote, .travel-strip';
         const overflow = [...document.querySelectorAll(check)]
           .filter(el => el.scrollWidth > el.clientWidth + 1)
           .map(el => el.className || el.id || el.tagName);
@@ -543,6 +608,11 @@ for (const colorScheme of ['light', 'dark']) {
       await page.evaluate(() => document.fonts.ready);
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
       assert.deepEqual(await check(), [], url + ' on mobile');
+      if (url.endsWith('/journal/index.html')) {
+        await page.click('.travel-photo a');
+        assert.deepEqual(await check(), [], 'Travel photo viewer');
+        await page.keyboard.press('Escape');
+      }
       await page.setViewportSize({ width: 1280, height: 800 });
       assert.deepEqual(await check(), [], url + ' on desktop');
       await page.setViewportSize({ width: 390, height: 844 });

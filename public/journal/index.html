@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../reading.css">
   <link rel="stylesheet" href="./journal.css">
   <script defer src="../reading.js"></script>
+  <script defer src="./photos.js"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -50,6 +51,7 @@
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8"/></symbol>
     <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
   </svg>
@@ -154,26 +156,45 @@
           </section>
           <section id="travel" aria-labelledby="travel-title">
             <p class="kicker mono">06 <span>/</span> Travel</p>
-            <h2 id="travel-title">A little further from familiar.</h2>
+            <h2 id="travel-title">Room for the view.</h2>
             <figure class="travel-photo">
-              <img src="./mountains.jpg" width="2176" height="1221" alt="Jovin in a black jacket with a backpack in front of mountains, a bank of clouds and a tree-lined road" loading="lazy">
+              <a class="photo-link" href="./mountains.jpg"><img src="./mountains.jpg" width="2176" height="1221" alt="Jovin in front of cloud-covered mountains, with a small bus on the road below" loading="lazy"></a>
               <figcaption>Look just below the clouds. There’s a little bus on the road.</figcaption>
             </figure>
             <div class="entry-copy">
-              <p>The mountains are the first thing I see in this photograph. Then my eye goes to the bus. Something so ordinary gives me a sense of just how big that landscape was.</p>
-              <p>Travel takes me out of the routines I’ve carefully built. I like seeing how other people spend an ordinary day somewhere that’s entirely new to me.</p>
-              <p>Sometimes I come home with a different perspective. Sometimes I simply come home with good memories and a photograph I want to keep.</p>
+              <p>The mountains are the first thing I see. But it’s the size of that bus that brings back how big the landscape felt.</p>
+              <p>Looking through my travel photos, I noticed how often I’m a small part of the picture. I want to remember how high the trees were, the patterns above a doorway, how far I could see across the water.</p>
+            </div>
+            <div class="travel-strip">
+              <a class="photo-link" href="./walk.jpg">
+                <img src="./walk-small.jpg" width="440" height="782" loading="lazy" alt="Jovin walking between two rows of tall evergreens"
+                  srcset="./walk-small.jpg 440w, ./walk.jpg 880w" sizes="auto, (max-width: 760px) 30vw, 23vw">
+              </a>
+              <a class="photo-link" href="./gateway.jpg">
+                <img src="./gateway-small.jpg" width="440" height="763" loading="lazy" alt="Jovin looking up at a painted gateway hung with colorful ribbons"
+                  srcset="./gateway-small.jpg 440w, ./gateway.jpg 880w" sizes="auto, (max-width: 760px) 30vw, 23vw">
+              </a>
+              <a class="photo-link" href="./lake.jpg">
+                <img src="./lake-small.jpg" width="440" height="753" loading="lazy" alt="Jovin at a terrace table overlooking a lake and a distant mountain ridge"
+                  srcset="./lake-small.jpg 440w, ./lake.jpg 880w" sizes="auto, (max-width: 760px) 30vw, 23vw">
+              </a>
+            </div>
+            <div class="entry-copy">
+              <p>At home, I like having a routine. When I travel, I like slowing down long enough to notice what an ordinary day looks like for someone else.</p>
             </div>
           </section>
           <section id="leadership" aria-labelledby="leadership-title">
             <p class="kicker mono">07 <span>/</span> Leadership</p>
             <h2 id="leadership-title">Who I grow with matters.</h2>
+            <div class="leadership-quote">
+              <img src="./leadership.jpg" width="1920" height="1081" alt="Jovin standing with arms folded beneath sunlit clouds and mountain peaks" loading="lazy">
+              <blockquote>A great company attracts me. <br>A great leader gives me a reason to stay.</blockquote>
+            </div>
             <div class="entry-copy">
               <p>When I think about a long-term role, I pay as much attention to who I’ll work for as I do to what the company builds.</p>
               <p>At Vidio, my VP and I talked through what it would take to improve our builds. I started the work, proposed a <a href="../case-studies/developer-productivity.html">dedicated developer productivity team</a> and got approval to build it. My VP trusted me to set the priorities and policies. I was accountable for the results.</p>
               <p>That experience shaped what I look for in a manager. I want someone who listens before deciding, challenges my reasoning and welcomes the same honesty in return. Those are qualities I try to offer the people I lead.</p>
             </div>
-            <blockquote>A great company attracts me. A great leader gives me a reason to stay.</blockquote>
           </section>
         </div>
       </div>
@@ -195,5 +216,14 @@
     <a class="text-link" href="#article">Back to top</a>
     <a class="text-link" href="../index.html#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
   </footer>
+  <dialog class="photo-viewer" aria-label="Travel photographs">
+    <div class="photo-frame"></div>
+    <div class="photo-controls">
+      <button class="icon-button" type="button" aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <span class="mono" aria-live="polite" aria-atomic="true"></span>
+      <button class="icon-button" type="button" aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="icon-button" type="button" aria-label="Close photos" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+  </dialog>
 </body>
 </html>
