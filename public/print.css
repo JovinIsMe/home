@@ -1,0 +1,49 @@
+/* Print the same one-page résumé that ships as the PDF download. */
+@page { size: A4; margin: 12mm 15mm; }
+
+:root, :root[data-theme] {
+  --surface: #fff;
+  --text: #10110e;
+  --secondary: #242622;
+  --accent: #075b52;
+  --rule: #72a69a;
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  font-size: 10.5pt;
+  line-height: 1.32;
+  letter-spacing: -.007em;
+}
+body::before, header, footer, dialog, .art, .highlights, .actions, .slide:not(.cover), .spark, h1 br, .skip, .pitch {
+  display: none;
+}
+.wrap, .hero, .cover, .intro, .resume {
+  width: auto;
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+h1 { font-size: 29pt; line-height: 1; margin: 0 0 3pt; text-transform: none; }
+.role { color: var(--accent); font: 650 13pt/1.25 "Space Grotesk", Arial, sans-serif; text-transform: none; letter-spacing: -.015em; }
+address { margin-block: 5pt; font-style: normal; }
+address a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+.summary { font-weight: 500; }
+.resume h2 {
+  margin: 8pt 0 4pt;
+  padding-bottom: 2pt;
+  color: var(--accent);
+  border-bottom: 1pt solid var(--rule);
+  font-size: 13pt;
+  line-height: 1.15;
+  text-transform: none;
+  letter-spacing: -.02em;
+  break-after: avoid;
+}
+.resume h3 { font-size: 11.5pt; margin: 6pt 0 2pt; letter-spacing: -.02em; }
+.employer { font-size: 11pt; }
+.resume ul { margin: 0; padding-left: 12pt; }
+.resume li { break-inside: avoid; }
+.resume li::marker, .resume li strong { color: var(--accent); }
+.resume li + li { margin-top: 3pt; }

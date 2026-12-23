@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>Why I removed automatic test retries — Jovin Angelico</title>
+  <meta name="description" content="If a test fails and passes on the same code five minutes later, which result should an engineer believe?">
+  <meta name="author" content="Jovin Angelico">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://jovinisme.github.io/home/writing/automatic-retries.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jovinisme.github.io/home/writing/automatic-retries.html">
+  <meta property="og:title" content="Why I removed automatic test retries — Jovin Angelico">
+  <meta property="og:description" content="If a test fails and passes on the same code five minutes later, which result should an engineer believe?">
+  <meta property="og:image" content="https://jovinisme.github.io/home/previews/automatic-retries.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why I removed automatic test retries, a technical essay by Jovin Angelico">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../reading.css">
+  <script defer src="../reading.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Why I removed automatic test retries",
+      "description": "If a test fails and passes on the same code five minutes later, which result should an engineer believe?",
+      "inLanguage": "en",
+      "articleSection": "Writing",
+      "author": {
+        "@type": "Person",
+        "name": "Jovin Angelico",
+        "url": "https://jovinisme.github.io/home/"
+      },
+      "url": "https://jovinisme.github.io/home/writing/automatic-retries.html",
+      "mainEntityOfPage": "https://jovinisme.github.io/home/writing/automatic-retries.html",
+      "image": "https://jovinisme.github.io/home/previews/automatic-retries.png"
+    }
+  </script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
+  </svg>
+  <a href="#article" class="skip">Skip to article</a>
+  <header class="masthead">
+    <div class="wrap reader-head">
+      <a class="brand" href="../index.html#overview" aria-label="Jovin Angelico, overview">
+        <img src="../angelico.svg" width="64" height="50" alt="">
+        <span>Jovin Angelico</span>
+      </a>
+      <a class="back text-link" href="../index.html#writing"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Writing</a>
+      <button type="button" class="theme icon-button" hidden aria-label="Switch to dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+      </button>
+      <a class="button header-contact" href="../index.html#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+    </div>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap">
+    <article id="article" tabindex="-1">
+      <header class="article-intro">
+        <div class="headline">
+          <p class="kicker mono">Essay <span>/</span> Testing</p>
+          <h1>Why I removed automatic test retries</h1>
+          <p class="lead">If a test fails and passes on the same code five minutes later, which result should an engineer believe?</p>
+          <p class="byline mono">Jovin Angelico <span>/</span> 2 min read</p>
+        </div>
+        <figure class="illustration retry">
+          <figcaption class="mono">Unit-test workers needing a retry</figcaption>
+          <div class="worker-row"><b>11 / 12</b><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="worker-row"><b>0 / 12</b><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <p class="aside-note">One before-and-after comparison · May 2025</p>
+        </figure>
+      </header>
+      <div class="article-content">
+        <nav class="contents" aria-label="In this essay">
+            <p class="mono">In this essay</p>
+            <a href="#rerun">A green build with a long history</a>
+            <a href="#sequence">Two retries, then one, then zero</a>
+            <a href="#prevention">One flaky test, many possible copies</a>
+            <a href="#signal">The number I watched next</a>
+        </nav>
+        <div class="chapters">
+          <section id="rerun">
+            <h2>A green build with a long history</h2>
+            <p>In one run in May 2025, eleven of the twelve machines running our unit tests needed a retry. Someone looking at the final green checkmark would have had no idea.</p>
+            <p>Rerunning a flaky test is a reasonable thing to do when you’re trying to ship. If I had simply switched off retries that morning, I’d have handed everyone a slower release and a long list of failures they couldn’t explain.</p>
+          </section>
+          <section id="sequence">
+            <h2>Two retries, then one, then zero</h2>
+            <p>I started by looking for tests that never ran and failures that appeared only when tests ran in parallel. We fixed individual cases. In the follow-up comparison, <strong>all twelve workers finished on the first attempt</strong>. One clean run still couldn’t tell us whether the suite would stay healthy.</p>
+            <p>Our pipeline allowed two automatic retries. By October 2025 I had cut that to one. In March 2026 I removed the last retry on both the main branch and development branches.</p>
+            <ol class="retry-steps" aria-label="Automatic retry policy">
+              <li>Earlier in 2025<strong>2 retries</strong></li>
+              <li>October 2025<strong>1 retry</strong></li>
+              <li>March 2026<strong>0 retries</strong></li>
+            </ol>
+          </section>
+          <section id="prevention">
+            <h2>One flaky test, many possible copies</h2>
+            <p>Two tests can pass on their own and fail when they compete for the same network port. I could change the port in one test. What would stop the next engineer from copying that pattern into a new file?</p>
+            <p>I traced recurring failures to patterns in the test code. Then I built a shared linter to flag those patterns and explain the risk while the next engineer was still writing the test.</p>
+            <div class="lint-examples">
+              <h3 class="mono">What the linter catches</h3>
+              <details>
+                <summary>Hardcoded ports</summary>
+                <p>Two parallel workers both try to start a server on the same port. Letting the operating system assign each server an available port avoids the collision.</p>
+              </details>
+              <details>
+                <summary>Random test data</summary>
+                <p>A generated name occasionally exceeds a field’s length limit. Explicit examples at and just over that limit make both outcomes reproducible.</p>
+              </details>
+              <details>
+                <summary>Fixed waits</summary>
+                <p>A test waits one second for a button to appear. On a busy machine that may be too short. Waiting for the button itself, with a timeout, also lets a fast run finish sooner.</p>
+              </details>
+            </div>
+            <p>In December 2025, I added a rule to prevent new uses of a random data generator. In January, I removed the existing uses across <strong>313 files</strong>. The rule protected that cleanup as other teams wrote new tests.</p>
+            <p>Some failures needed product knowledge. I filed 34 issues with the teams that owned those tests. By December 2026, they had closed 32.</p>
+            <blockquote>I wanted engineers to trust the first green build. It took almost a year to remove the last retry.</blockquote>
+          </section>
+          <section id="signal">
+            <h2>The number I watched next</h2>
+            <p>In 2026, the share of failed or unstable builds on our main branch fell from <strong>23% in February–May to 9% in July–November</strong>. That figure reflects the work of everyone who fixed failures across the suite.</p>
+            <p>If I were doing this again, I’d start with a pair of numbers. How often did the build finish green? And how often did it finish green on the first try? The space between those answers tells you where to look.</p>
+            <p><a href="../index.html#quality">See the 19-week reliability chart</a>.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+    <nav class="article-end" aria-label="Continue reading">
+      <a href="../index.html#writing"><span class="mono">Back to</span>Writing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="../case-studies/engineering-governance.html"><span class="mono">Read next</span>What happens after a build turns red? <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </nav>
+  </main>
+  <footer class="wrap signature-row">
+    <span class="mono">Jovin Angelico</span>
+    <a class="text-link" href="../Jovin-Angelico-Resume.pdf" download>Résumé PDF</a>
+    <a class="text-link" href="../index.html#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+  </footer>
+</body>
+</html>

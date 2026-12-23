@@ -1,0 +1,34 @@
+Jovin Angelico
+Technical Expert at Vidio
+Jakarta, Indonesia (UTC+7) · jovin.angelico@live.com
+linkedin.com/in/jovinangelico · jovinisme.github.io/home
+
+Software engineer with 8+ years across messaging, streaming, advertising and developer tools. Open to Staff Engineer, Technical Lead and AI Forward Deployed Engineer roles.
+
+Experience
+Vidio (Emtek Group) · Software Engineering · Jan 2019 – Present
+
+Applied AI and product delivery
+- Led the production rollout of computer vision for live TV ad insertion. Detecting channel logos helped double video ad inventory outside direct sales and open or private marketplaces.
+- Used AI coding agents to simplify test setup across 36 files. Combined test execution time fell 14.6%, from 4.37 to 3.73 hours per run.
+- Led the migration to Go microservices handling 750M+ ad requests a month. Worked with Emtek Digital and KLY on bidding and reporting across ad platforms.
+- Managed 2–3 engineers for about a year. Led the rebuild of a creator campaign platform from Laravel to Ruby on Rails, covering costs, taxes and margin reporting with automated tests.
+
+Developer productivity and engineering leadership
+- Proposed and founded Vidio’s developer productivity team, now part of DevOps, serving 118 engineers. Coached three engineers and used 47 survey responses to help secure 20% of roadmap capacity for maintenance.
+- Cut median web CI from 52 to 12.7 minutes for 85+ engineers (2024–26). Balanced tests with Knapsack, cut retries from two to zero and built a linter to prevent repeat failures. As AI adoption grew, the suite expanded nearly 33% on the same 37 machines.
+- Redesigned Jenkins release builds, cutting median time 71% from 95.4 to 27.3 minutes. Completed a migration to Rspack that made full asset compilation 7.3× faster in a benchmark.
+- Cut web, iOS and Android check times by 35–49%. Missed deployments fell from 51 in 2024 to 16 in 2026 through 11 December. Q4 merge-to-production time (p75) fell from 68.6 to 33.3 hours over the same years.
+
+Reliability and cloud costs
+- Coordinated six teams to reclaim 253 GiB (24%) in production PostgreSQL in six weeks, postponing a costly upgrade while keeping the service online.
+- Cut the median staging refresh from 5 h 14 min to 46 min (−85%). A smaller server and 350 GB less storage saved an estimated US$7,900 a year.
+- Reduced idle compute and introduced storage cleanup policies with infrastructure engineers. Total estimated annual cloud savings of US$29,000–62,000 include the staging changes.
+- Independently upgraded the main application to Rails 8.1. Resolved 26 high-confidence security warnings and made new ones block the build.
+
+Technical skills
+Go, Ruby on Rails, Kotlin, JavaScript, PostgreSQL, CI/CD, Jenkins, GitLab, Playwright, Kubernetes, Docker, Google Cloud, Datadog, MLflow, computer vision, TDD, pair programming
+
+Education
+Harapan Bangsa Institute of Technology · BSc in Informatics, Software Engineering, 2018
+GPA 3.95/4.00 · Full Rector’s Scholarship

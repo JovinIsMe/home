@@ -1,97 +1,55 @@
-<!-- PROJECT LOGO -->
-<br />
-<p align="center">
-  <h1 align="center">Developer's Portfolio ✨</h1>
+# Jovin Angelico
 
-  <p align="center">
-    It is a personal static website/portfolio template hosted with GitHub Pages, built to showcase my recent projects. Site URL / Demo: 
-    <a href="https://jovinisme.github.io/home">jovinisme.github.io/home</a>
-  </p>
-</p>
+[Portfolio](https://jovinisme.github.io/home/) · [One-page résumé](public/Jovin-Angelico-Resume.pdf) · [Plain text](public/Jovin-Angelico-Resume.txt) · [LinkedIn](https://www.linkedin.com/in/jovinangelico/)
 
-[![Site preview](/public/social-image.png)](https://jovinisme.github.io)
+[![Jovin Angelico, Technical Expert at Vidio](public/social-image.png)](https://jovinisme.github.io/home/)
 
-## Structure ⚓
+I [started Vidio’s developer productivity team](https://jovinisme.github.io/home/case-studies/developer-productivity.html) and cut the [median web build from 52 to 12.7 minutes](https://jovinisme.github.io/home/#ci) for 85+ engineers. I’ve also put [computer vision to work in live TV](https://jovinisme.github.io/home/#ads) and led a small team that [rebuilt the system behind creator campaigns](https://jovinisme.github.io/home/case-studies/creator-platform.html).
 
-- Navigation bar (optional)
-- Body
-  - Name | Profession
-  - Contact / Follow / Find me / Facebook / LinkedIn / GitHub / Instagram / Email / CodePen
-  - Resume | About me
-- About Me
-  - Display picture (optional)
-  - About myself, my Interests, Goals and Hobbies
-  - Things I'm good at (Skills)
-  - Resume button
-- Recent Projects (using GitHub API) (optional)
-- Leadership (optional)
-  - Paragraph
-  - Carousel images
-- Skills (optional)
-  - Technical Skills
-  - Soft Skills
-- Footer
-  - Footer Note (optional)
-  - Copyrights - open source
-  - Acknowledgements(
+The portfolio shows how I coordinated six teams to reclaim [253 GiB in production](https://jovinisme.github.io/home/#database) and cut [staging refreshes from over five hours to 46 minutes](https://jovinisme.github.io/home/#staging).
 
-## Sharing 💗
+## Explore the work
 
-Project is open source. Feel free to make your own version. All you need to do is to fork this repository, edit [src/editable-stuff/config.js](./src/editable-stuff/config.js) and add resume. Mark star ⭐ if you like the project.
+Scroll, swipe horizontally, use the left and right arrow keys, or open the slide index to scan the results. Each story has a direct link. The interactive loop on the cover supports dragging and pausing. The site respects system theme and reduced motion preferences.
 
-## Prerequisites 🍪
+The [case studies](https://jovinisme.github.io/home/#cases) cover engineering leadership, product delivery and security. The [essays](https://jovinisme.github.io/home/#writing) include [why I removed automatic retries](https://jovinisme.github.io/home/writing/automatic-retries.html) and [what I learned from two Rails 8.1 rollouts](https://jovinisme.github.io/home/writing/rails-upgrade.html). The broadcast simulation and fee example run locally using illustrative data.
 
-You should have [Node.js](https://nodejs.org/en/) and [Git](https://git-scm.com/) installed on your PC. You should also own a GitHub account.
+## Work locally
 
-## Setup And Deployment 🔧
+Open [public/index.html](public/index.html) directly, or use Node.js 22 and npm to start a development server.
 
-1. To Get Started, Fork this repository to your GitHub account:
-2. Clone the forked repo from your account using:
+```sh
+npm ci
+npm start
+```
 
-   ```bash
-     git clone https://github.com/<your-username>/home.git
-   ```
+Visit [localhost:3000](http://localhost:3000/). The Docker alternative is `docker compose up --build`.
 
-3. Open in editor and edit [src/editable-stuff/config.js](./src/editable-stuff/config.js) file.
+- Edit the stories, dates and résumé in [public/index.html](public/index.html). Chart values and their labels live alongside the stories. Both résumé formats use the same name, role, contact information, summary and experience in the print layout.
+- Edit the standalone articles in [case-studies](public/case-studies/) and [writing](public/writing/). Each page includes its own description, structured data, section links and related reading.
+- [styles.css](public/styles.css) contains the shared layout, [sections.css](public/sections.css) styles the new sections, [reading.css](public/reading.css) styles the articles and [print.css](public/print.css) lays out the résumé.
+- [deck.js](public/deck.js) handles navigation. [theme.js](public/theme.js) applies the same theme preference across the site. The cover loop, broadcast and article interactions live in [knot.js](public/knot.js), [broadcast.js](public/broadcast.js) and [reading.js](public/reading.js).
+- [angelico.svg](public/angelico.svg) is the full logo for the header, social preview and home screen. [mark.svg](public/mark.svg) is the smaller favicon.
+- Run `npm run assets` with Google Chrome installed after changing the copy, cover, logo or print layout. Review both résumé files, the social images including [article previews](public/previews/), touch icon and fallback graphic before committing them.
 
-4. Add your resume as <resume.pdf> in place of [src/editable-stuff/resume.pdf](./src/editable-stuff/)
+## Verify the site
 
-5. Edit [title](./public/index.html#L34) and meta [description](./public/index.html#L13) in [public/index.html](./public/index.html).
-6. Change URL in [package.json](./package.json) file:
+```sh
+npm test
+npm run build
+npm run test:browser
+```
 
-   ```json
-    "homepage": "https://<your-username>.github.io/home"
-   ```
+The build copies the static site into `build/`. The browser tests serve it locally at `/home/` and use Chrome to check navigation, layout, themes, accessibility, motion and downloads. To run the same checks with Playwright’s WebKit or Firefox, install the corresponding browser and select it with `BROWSER_ENGINE=webkit` or `BROWSER_ENGINE=firefox`.
 
-   Or for deployment at custom domain, refer [create-react-app.dev](https://create-react-app.dev/docs/deployment/#step-1-add-homepage-to-packagejson)
+## GitHub Pages
 
-7. After editing run the following bash commands:
+The source lives on `main`. The build targets the root of the `gh-pages` branch as its [Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). When ready to publish, `npm run deploy` tests and builds the site, then pushes the output to `gh-pages`. Running the build and tests alone keeps everything local.
 
-   ```bash
-   npm install
-   npm start
-   ```
+The page uses relative asset paths, native fragment links and a `.nojekyll` file. All stories and chart labels are in the HTML and remain readable without JavaScript. If the site moves, update `homepage` in [package.json](package.json), the absolute URLs in [public/index.html](public/index.html) and each article, [sitemap.xml](public/sitemap.xml) and [robots.txt](public/robots.txt). Regenerate the résumé and previews with `npm run assets`.
 
-8. To deploy website, run:
+Search crawlers use the [host’s root robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt). On GitHub Pages the project lives under `/home/`, so the included file only governs crawling if the site is served at a domain root. The project sitemap is at [jovinisme.github.io/home/sitemap.xml](https://jovinisme.github.io/home/sitemap.xml).
 
-   ```bash
-    npm run build
-    npm run deploy
-   ```
+## Design
 
-   Or for deployment at \<username>.github.io, refer [READMEdocs/custom-deployment.md](./READMEdocs/custom-deployment.md) and [pages.js](./pages.js)
-
-9. Congrats your site is up and running. To see it live, visit:
-
-   ```https
-     https://<your-username>.github.io/home
-   ```
-
-10. To change the thumbnail image:
-
-    - Navigate to the "public" folder.  
-    - There you will see "social-image.png".  
-    - Delete it.   
-    - Take a screenshot of your version and rename it "social-image.png" and place it there.  
-    
-   Next time if you make changes, repeat from step 8.
+The [Neo-Grid Bold slide reference](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/neo-grid-bold/) inspired the type, colors and layout. [Space Grotesk](https://fontsource.org/fonts/space-grotesk) and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) are served locally with their [SIL Open Font Licenses](public/fonts/).

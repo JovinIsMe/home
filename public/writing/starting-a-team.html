@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>How I asked for a developer productivity team — Jovin Angelico</title>
+  <meta name="description" content="My VP and I agreed that builds were too slow. The harder question was who would still own the problem a year later.">
+  <meta name="author" content="Jovin Angelico">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://jovinisme.github.io/home/writing/starting-a-team.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://jovinisme.github.io/home/writing/starting-a-team.html">
+  <meta property="og:title" content="How I asked for a developer productivity team — Jovin Angelico">
+  <meta property="og:description" content="My VP and I agreed that builds were too slow. The harder question was who would still own the problem a year later.">
+  <meta property="og:image" content="https://jovinisme.github.io/home/previews/starting-a-team.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How I asked for a developer productivity team, a technical essay by Jovin Angelico">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../reading.css">
+  <script defer src="../reading.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "How I asked for a developer productivity team",
+      "description": "My VP and I agreed that builds were too slow. The harder question was who would still own the problem a year later.",
+      "inLanguage": "en",
+      "articleSection": "Writing",
+      "author": {
+        "@type": "Person",
+        "name": "Jovin Angelico",
+        "url": "https://jovinisme.github.io/home/"
+      },
+      "url": "https://jovinisme.github.io/home/writing/starting-a-team.html",
+      "mainEntityOfPage": "https://jovinisme.github.io/home/writing/starting-a-team.html",
+      "image": "https://jovinisme.github.io/home/previews/starting-a-team.png"
+    }
+  </script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
+  </svg>
+  <a href="#article" class="skip">Skip to article</a>
+  <header class="masthead">
+    <div class="wrap reader-head">
+      <a class="brand" href="../index.html#overview" aria-label="Jovin Angelico, overview">
+        <img src="../angelico.svg" width="64" height="50" alt="">
+        <span>Jovin Angelico</span>
+      </a>
+      <a class="back text-link" href="../index.html#writing"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Writing</a>
+      <button type="button" class="theme icon-button" hidden aria-label="Switch to dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+      </button>
+      <a class="button header-contact" href="../index.html#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+    </div>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap">
+    <article id="article" tabindex="-1">
+      <header class="article-intro">
+        <div class="headline">
+          <p class="kicker mono">Essay <span>/</span> Leadership</p>
+          <h1>How I asked for a developer productivity team</h1>
+          <p class="lead">My VP and I agreed that builds were too slow. The harder question was who would still own the problem a year later.</p>
+          <p class="byline mono">Jovin Angelico <span>/</span> 2 min read</p>
+        </div>
+        <figure class="illustration plan">
+          <figcaption class="mono">Q4 2026 · Roadmap capacity</figcaption>
+          <div class="illustration-number">20%</div>
+          <div class="plan-blocks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="aside-note">One fifth reserved for technical maintenance</p>
+        </figure>
+      </header>
+      <div class="article-content">
+        <nav class="contents" aria-label="In this essay">
+            <p class="mono">In this essay</p>
+            <a href="#agreement">Agree on the problem first</a>
+            <a href="#mandate">What I did with approval</a>
+            <a href="#reservation">A place on the calendar</a>
+        </nav>
+        <div class="chapters">
+          <section id="agreement">
+            <h2>Agree on the problem first</h2>
+            <p>When I started working on CI in 2025, I was still responsible for the creator platform. My VP and I had already talked through what better builds would require. That agreement gave me room to start.</p>
+            <p>I could fix a test between product changes. It was much harder to make sure that every new test followed the same rules, that failures reached their owners and that each team had time to do something about them.</p>
+            <p>That was my argument for a dedicated developer productivity team. If we wanted the work to continue when the next product deadline arrived, someone needed to own it for the long term.</p>
+          </section>
+          <section id="mandate">
+            <h2>What I did with approval</h2>
+            <p>I got approval to build the team. My VP trusted me to set the direction, choose how to work and shape the policies. My first challenge was to make sure the priorities reflected more than my own experience with web CI.</p>
+            <p>I surveyed engineers across backend, frontend, mobile, TV and data teams. Of the 47 people who responded, <strong>20 said deadlines left too little time for technical debt</strong>. That changed the question I took to leadership. How could we expect teams to fix recurring problems if the roadmap already used all their time?</p>
+          </section>
+          <section id="reservation">
+            <h2>A place on the calendar</h2>
+            <p>I reviewed about 600 work items and worked with seven teams to set aside Fridays for maintenance. I kept raising the issue in planning discussions. By Q4 2026 we had agreement to reserve <strong>20% of roadmap capacity</strong> for that work.</p>
+            <p>That figure describes the time teams could plan for. Measuring how they actually spent it is a separate question.</p>
+            <p>Developer productivity later became part of DevOps. The part of the proposal I care most about survived that change. There was still someone responsible for the experience engineers had every day, and teams had time in their plans to improve it.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+    <nav class="article-end" aria-label="Continue reading">
+      <a href="../index.html#writing"><span class="mono">Back to</span>Writing <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="../case-studies/developer-productivity.html"><span class="mono">Read next</span>How a slow build became a team <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </nav>
+  </main>
+  <footer class="wrap signature-row">
+    <span class="mono">Jovin Angelico</span>
+    <a class="text-link" href="../Jovin-Angelico-Resume.pdf" download>Résumé PDF</a>
+    <a class="text-link" href="../index.html#contact">Get in touch <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+  </footer>
+</body>
+</html>

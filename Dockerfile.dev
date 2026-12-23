@@ -1,14 +1,7 @@
-FROM node:14.1-alpine as builder
-
+FROM node:22-alpine
 WORKDIR /app
-
-COPY ./package.json ./
-COPY ./package-lock.json ./
-
-RUN npm rebuild node-sass
-RUN npm install --silent
-RUN npm install react-scripts@3.4.1 -g --silent
-
-COPY . .
-
-CMD [ "npm", "start" ]
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY public ./public
+EXPOSE 3000
+CMD ["npm", "start", "--", "--host", "0.0.0.0"]

@@ -1,0 +1,461 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { chromium, firefox, webkit } from 'playwright-core';
+import sirv from 'sirv';
+
+let browser, server, site, testHome;
+before(async () => {
+  const serve = sirv('build');
+  server = createServer((request, response) => {
+    if (!request.url.startsWith('/home/')) return response.writeHead(404).end();
+    request.url = request.url.slice('/home'.length);
+    serve(request, response);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  site = 'http://127.0.0.1:' + server.address().port + '/home/';
+  const engine = { firefox, webkit, chrome: chromium }[process.env.BROWSER_ENGINE || 'chrome'];
+  const options = { timeout: 20000 };
+  if (engine === chromium) options.channel = 'chrome';
+  if (engine === firefox && process.platform === 'darwin') {
+    // Isolate Firefox's application data as well as its Playwright profile.
+    testHome = await mkdtemp(join(tmpdir(), 'portfolio-firefox-'));
+    await mkdir(join(testHome, 'Library', 'Application Support'), { recursive: true });
+    // macOS protects these folders from removal if the browser creates them.
+    await mkdir(join(testHome, 'Documents'));
+    await mkdir(join(testHome, 'Downloads'));
+    options.env = { ...process.env, HOME: testHome, CFFIXED_USER_HOME: testHome };
+  }
+  browser = await engine.launch(options);
+});
+after(async () => {
+  await browser?.close();
+  server?.close();
+  if (testHome) await rm(testHome, { recursive: true, force: true });
+});
+
+async function visit(t, options = {}, fragment = '') {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...options,
+  });
+  page.setDefaultTimeout(5000);
+  const issues = [];
+  page.on('pageerror', error => issues.push(error.message));
+  page.on('response', response => { if (response.status() >= 400) issues.push(response.url()); });
+  await page.route('**/*', route => {
+    if (route.request().url().startsWith(site)) return route.continue();
+    issues.push(route.request().url());
+    return route.abort();
+  });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(issues, []);
+  });
+  await page.goto(site + fragment);
+  if (options.javaScriptEnabled !== false) await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+test('arrows, links, keyboard, modal index and résumé download', async t => {
+  const page = await visit(t);
+  const active = id => page.waitForSelector('#' + id + '.active');
+  await active('overview');
+  await page.click('.intro .button');
+  await active('ci');
+  await page.click('.next');
+  await active('database');
+  await page.keyboard.press('ArrowRight');
+  await active('staging');
+  await page.click('.next');
+  await active('deployment');
+  await page.click('.next');
+  await active('assets');
+  await page.click('.previous');
+  await active('deployment');
+  await page.click('.header-row a[href="#ads"]');
+  await active('ads');
+  assert.equal(await page.locator('#ads .demo-controls button').count(), 3);
+  await page.click('.open-index');
+  assert.equal(await page.locator('dialog nav a').count(), await page.locator('.slide').count());
+  assert.match(await page.locator('dialog a[href="#staging"]').innerText(), /5h 14m → 46m/);
+  await page.click('dialog a[href="#cases"]');
+  await active('cases');
+  assert.equal(await page.locator('.header-row [aria-current]').getAttribute('href'), '#cases');
+  assert.equal(await page.locator('dialog').isVisible(), false);
+  await page.keyboard.press('ArrowRight');
+  await active('principles');
+  await page.keyboard.press('ArrowRight');
+  await active('writing');
+  await page.click('.header-row a[href="#overview"]');
+  await page.click('.highlights [href="#scale"]');
+  await active('scale');
+  assert.equal(await page.locator('.header-row [aria-current]').getAttribute('href'), '#ci');
+  await page.click('.header-row a[href="#experience"]');
+  await active('experience');
+  const [text] = await Promise.all([
+    page.waitForEvent('download'), page.click('#experience a[href$=".txt"]'),
+  ]);
+  assert.equal(text.suggestedFilename(), 'Jovin-Angelico-Resume.txt');
+  assert.equal(await readFile(await text.path(), 'utf8'), await readFile('build/' + text.suggestedFilename(), 'utf8'));
+  await page.keyboard.press('End');
+  await active('contact');
+  await page.locator('.portrait img').evaluate(img => img.decode());
+  await page.click('.next');
+  await active('overview');
+  assert.ok(await page.locator('.previous').isDisabled());
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.intro [download]')]);
+  assert.equal(download.suggestedFilename(), 'Jovin-Angelico-Resume.pdf');
+  assert.equal(await download.failure(), null);
+  assert.deepEqual(await readFile(await download.path()), await readFile('build/' + download.suggestedFilename()));
+});
+
+test('all slide links keep the URL, section count, chart captions and index in sync', async t => {
+  const page = await visit(t);
+  const ids = await page.locator('.slide').evaluateAll(slides => slides.map(s => s.id));
+  assert.equal(await page.locator('#total').innerText(), String(ids.length));
+  for (const [i, id] of ids.entries()) {
+    const hash = '#' + id;
+    await page.click('.progress [href="' + hash + '"]');
+    await page.waitForSelector(hash + '.active');
+    assert.equal(page.url(), site + hash);
+    assert.equal(await page.locator('#number').innerText(), String(i + 1).padStart(2, '0'));
+    for (const selector of ['dialog nav', '.progress']) {
+      assert.equal(await page.locator(selector + ' [aria-current]').getAttribute('href'), hash);
+    }
+    const heading = page.locator(hash + ' :is(h1, h2)').first();
+    const rect = await heading.boundingBox();
+    assert.ok(rect.y >= await page.locator('.masthead').evaluate(el => el.offsetHeight) - 1, id);
+    if (await page.locator(hash + ' figure').count()) {
+      const caption = page.locator(hash + ' figure figcaption');
+      assert.ok(await caption.isVisible(), id);
+      assert.ok((await caption.innerText()).trim(), id);
+    }
+  }
+  await page.goBack();
+  await page.waitForSelector('#experience.active');
+  assert.equal(page.url(), site + '#experience');
+  await page.goForward();
+  await page.waitForSelector('#contact.active');
+  assert.equal(page.url(), site + '#contact');
+});
+
+test('printing exposes the same single-column reading order as the text download', async t => {
+  const page = await visit(t, { colorScheme: 'dark' });
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => document.fonts.ready);
+  const normalize = value => value.replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
+  const plain = await readFile('build/Jovin-Angelico-Resume.txt', 'utf8');
+  assert.equal(normalize(await page.locator('body').innerText()), normalize(plain));
+  assert.ok(await page.locator('address').isVisible());
+  assert.equal(await page.locator('.controls').isVisible(), false);
+});
+
+test('mobile links, saved theme, email copy and menu focus', async t => {
+  const page = await visit(t, {
+    viewport: { width: 390, height: 844 }, hasTouch: true,
+    isMobile: browser.browserType() !== firefox, colorScheme: 'dark',
+  }, '#planning');
+  await page.waitForSelector('#planning.active');
+  const theme = () => page.locator('html').getAttribute('data-theme');
+  assert.equal(await theme(), 'dark');
+  const grid = () => page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
+  const night = await grid();
+  assert.match(night, /linear-gradient/);
+  await page.tap('.theme');
+  await page.reload();
+  assert.equal(await theme(), 'light');
+  assert.match(await grid(), /linear-gradient/);
+  assert.notEqual(await grid(), night);
+  await page.tap('.menu');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator(':focus').getAttribute('aria-controls'), 'index');
+  await page.tap('.header-contact');
+  await page.waitForSelector('#contact.active');
+  // Keep the user's real clipboard untouched.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: text => { window.copiedText = text; } },
+    });
+  });
+  await page.tap('.copy');
+  assert.equal(await page.evaluate(() => window.copiedText), await page.locator('.email a').textContent());
+  assert.equal(await page.locator('.copy-status').textContent(), 'Email copied');
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(); });
+  await page.tap('.copy');
+  assert.equal(await page.evaluate(() => getSelection().toString()), await page.locator('.email a').textContent());
+  assert.equal(await page.locator('.copy-status').textContent(), 'Email selected for copying');
+});
+
+test('horizontal swipes navigate while vertical gestures and interactive elements are left alone', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 }, hasTouch: true }, '#ci');
+  await page.waitForSelector('#ci.active');
+  // Drive the same touch coordinates across engines, including desktop Firefox.
+  const swipe = (selector, dx, dy) => page.locator(selector).evaluate((element, { dx, dy }) => {
+    const start = { clientX: 190, clientY: 310 };
+    const end = { clientX: start.clientX + dx, clientY: start.clientY + dy };
+    element.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [start] }));
+    element.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }), { changedTouches: [end] }));
+  }, { dx, dy });
+  await swipe('#ci .narrative', -70, -180);
+  await swipe('.header-contact', -140, 5);
+  assert.equal(page.url(), site + '#ci');
+  await swipe('#ci .narrative', -140, 5);
+  await page.waitForSelector('#database.active');
+  await swipe('#database .narrative', 140, 5);
+  await page.waitForSelector('#ci.active');
+});
+
+test('cover and story layouts keep controls clear and fit each desktop slide on screen', async t => {
+  const page = await visit(t);
+  for (const [width, height] of [[320, 568], [360, 740], [375, 812], [390, 844], [430, 932],
+    [600, 840], [620, 840], [621, 840], [667, 375], [700, 840], [701, 840], [760, 1024],
+    [761, 1024], [768, 1024], [920, 840], [921, 840], [960, 720], [961, 720], [1024, 768],
+    [1080, 720], [1081, 720], [1260, 768], [1261, 768], [1280, 720], [1280, 800],
+    [1366, 768], [1440, 810], [1440, 821], [1440, 900], [1512, 982], [1536, 864], [1600, 900],
+    [1680, 1050], [1728, 950], [1920, 1080], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const layout = await page.evaluate(() => ({
+      overflow: [...document.querySelectorAll('body, .slide, .visual, .bar, .highlights a, .timeline, .intro, .contact-copy, .control-row, .case-link, .principles-list a, .essays a')]
+        .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className),
+      collisions: [...document.querySelectorAll('.header-row, .control-row, .head-actions')].flatMap(row => {
+        const visible = [...row.children].filter(el => el.clientWidth);
+        return visible.slice(1).filter((el, i) =>
+          el.getBoundingClientRect().left < visible[i].getBoundingClientRect().right - 1
+        ).map(el => el.className || el.tagName);
+      }),
+      iconOverlap: [...document.querySelectorAll('.highlights a')].filter(link => {
+        const icon = link.querySelector('svg').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(link.querySelector('.metric'));
+        return icon.width && range.getBoundingClientRect().right > icon.left;
+      }).map(link => link.hash),
+      cover: document.querySelector('#overview').getBoundingClientRect().bottom,
+      footer: document.querySelector('.controls').getBoundingClientRect().top,
+      heights: Object.fromEntries([...document.querySelectorAll('.slide')].map(el => [el.id, el.offsetHeight])),
+      available: window.innerHeight - document.querySelector('.masthead').offsetHeight -
+        document.querySelector('.controls').offsetHeight,
+    }));
+    assert.deepEqual(layout.overflow, [], 'overflow at width ' + width);
+    assert.deepEqual(layout.collisions, [], 'overlapping controls at width ' + width);
+    assert.deepEqual(layout.iconOverlap, [], 'metric and icon overlap at width ' + width);
+    if (width >= 961 && height >= 720) {
+      for (const [id, slideHeight] of Object.entries(layout.heights)) {
+        const extra = slideHeight - layout.available;
+        assert.ok(extra <= 2, `${id} extends ${extra}px behind controls at ${width}×${height}`);
+      }
+    }
+    if ((width >= 1024 && height >= 720) || (width <= 430 && height >= 812)) {
+      const overlap = Math.round(layout.cover - layout.footer);
+      assert.ok(overlap <= 1, `cover extends ${overlap}px behind controls at ${width}×${height}`);
+    }
+  }
+});
+
+test('disabled JavaScript leaves content, links and a static illustration', { timeout: 12000 }, async t => {
+  const page = await visit(t, { javaScriptEnabled: false });
+  assert.ok(await page.locator('.poster').isVisible());
+  assert.equal(await page.locator('.poster').evaluate(img => img.naturalWidth), 880);
+  assert.equal(await page.locator('.theme').isVisible(), false);
+  assert.equal(await page.locator('.story:visible').count(), await page.locator('.story').count());
+  assert.ok(await page.locator('#ads .pitch-view').isVisible());
+  assert.equal(await page.locator('.demo-controls').isVisible(), false);
+  assert.ok(await page.locator('#experience [href$=".txt"]').isVisible());
+  await page.click('.highlights a[href="#scale"]');
+  assert.equal(page.url(), site + '#scale');
+  assert.ok(await page.locator('#scale').isVisible());
+  assert.ok(await page.locator('.email a').isVisible());
+  await page.click('#cases .case-link:first-child');
+  await page.waitForSelector('.milestones');
+  assert.equal(await page.locator('.theme').isVisible(), false);
+  await page.click('.reader-head .back');
+  await page.waitForURL(site + 'index.html#cases');
+  assert.equal(page.url(), site + 'index.html#cases');
+  await page.click('#writing .essays a:first-child');
+  await page.waitForSelector('.retry-steps');
+  await page.click('.lint-examples summary');
+  assert.ok(await page.locator('.lint-examples details[open] p').isVisible());
+});
+
+test('the live TV illustration responds to clicks and keyboard input at the original AI anchor', async t => {
+  const page = await visit(t, {}, '#ai');
+  await page.waitForSelector('#ads.active');
+  const steps = page.locator('.demo-controls button');
+  const caption = page.locator('.broadcast .chart-note');
+  assert.match(await caption.innerText(), /channel logo/);
+  await steps.nth(1).click();
+  assert.equal(await steps.nth(1).getAttribute('aria-pressed'), 'true');
+  assert.match(await caption.innerText(), /cue/);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await steps.nth(2).evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.locator('.slide.active').getAttribute('id'), 'ads');
+  assert.equal(await page.locator('.broadcast').getAttribute('data-phase'), '2');
+  assert.equal(await page.locator('.ad-sample').evaluate(el => getComputedStyle(el).opacity), '1');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.locator('.broadcast').getAttribute('data-phase'), '1');
+  await steps.first().focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.broadcast').getAttribute('data-phase'), '0');
+  assert.equal(await page.locator('.demo-controls [aria-pressed=true]').count(), 1);
+  assert.equal(await page.locator('.ad-sample').evaluate(el => getComputedStyle(el).opacity), '0');
+});
+
+test('case studies support milestone links, the fee example, and a return to the deck', async t => {
+  const page = await visit(t, { colorScheme: 'light' });
+  await page.click('.intro .pitch a');
+  await page.waitForSelector('.date-nav');
+  await page.click('.theme');
+  await page.click('.date-nav a:last-child');
+  await page.waitForSelector('.date-nav a[aria-current]');
+  assert.match(await page.locator('.milestones :target').innerText(), /20%/);
+  await page.click('.contents a:last-of-type');
+  await page.waitForSelector('.contents a:last-of-type[aria-current]');
+  assert.equal(await page.locator('#lasting h2').isVisible(), true);
+  await page.click('.article-end a:first-child');
+  await page.waitForSelector('#cases.active');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.click('.case-link:nth-child(2)');
+  await page.waitForSelector('#fee:enabled');
+  await page.focus('#fee');
+  await page.keyboard.press('End');
+  assert.equal(await page.locator('#fee-value').innerText(), '650');
+  assert.equal(await page.locator('#remaining').innerText(), '50');
+  await page.keyboard.press('Home');
+  assert.equal(await page.locator('#remaining').innerText(), '600');
+  await page.click('.reader-head .back');
+  await page.waitForSelector('#cases.active');
+  await page.click('.case-link:nth-child(3)');
+  await page.waitForSelector('.warning-grid');
+  assert.equal(await page.locator('.warning-grid span').count(), 26);
+  await page.click('.article-end a:last-child');
+  await page.waitForSelector('.retry-steps');
+  await page.click('.reader-head .header-contact');
+  await page.waitForSelector('#contact.active');
+});
+
+test('the retry story explains each guardrail with keyboard-accessible examples', async t => {
+  const page = await visit(t, { viewport: { width: 320, height: 640 } }, 'writing/automatic-retries.html#prevention');
+  const rules = page.locator('.lint-examples details');
+  assert.equal(await rules.count(), 3);
+  for (const rule of await rules.all()) {
+    await rule.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await rule.locator('p').isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.keyboard.press('Space');
+    assert.ok(await rule.locator('p').isHidden());
+  }
+});
+
+test('every article and its illustrations fit desktop, tablet and phone widths', async t => {
+  const page = await visit(t);
+  const articles = await page.locator('.case-link, .essays a').evaluateAll(links => links.map(el => el.href));
+  assert.equal(new Set(articles).size, 8);
+  for (const url of articles) {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      const issues = await page.evaluate(() => {
+        const check = 'body, .reader-head, .headline, .illustration, .illustration-number, .milestones, .calculator, .retry-steps, .article-end, .signature-row, section';
+        const overflow = [...document.querySelectorAll(check)]
+          .filter(el => el.scrollWidth > el.clientWidth + 1)
+          .map(el => el.className || el.id || el.tagName);
+        for (const row of document.querySelectorAll('.chart-pair > div')) {
+          const bar = getComputedStyle(row, '::after');
+          const fraction = parseFloat(getComputedStyle(row).getPropertyValue('--fraction') || 100);
+          if (bar.gridColumnStart !== '1' || Math.abs(parseFloat(bar.width) - row.clientWidth * fraction / 100) > 1) {
+            overflow.push('misaligned comparison bar');
+          }
+        }
+        return overflow;
+      });
+      assert.deepEqual(issues, [], url + ' at ' + width);
+    }
+  }
+});
+
+test('blocked storage and an unavailable canvas preserve navigation, theme switching and the cover', async t => {
+  const page = await visit(t, { colorScheme: 'light' });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('Unavailable'); } });
+  });
+  await page.reload();
+  await page.locator('.poster').evaluate(img => img.decode());
+  assert.ok(await page.locator('.poster').isVisible());
+  assert.equal(await page.locator('.motion').isVisible(), false);
+  await page.click('.theme');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.click('.next');
+  await page.waitForSelector('#ci.active');
+});
+
+test('motion preferences and playback controls', async t => {
+  const page = await visit(t);
+  await page.waitForSelector('#knot.rendered');
+  assert.equal(await page.locator('.poster').isVisible(), false);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  const frame = () => page.locator('canvas').evaluate(el => el.toDataURL());
+  const first = await frame();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(first === await frame(), 'reduced motion should hold still');
+  await page.click('.motion');
+  await page.waitForFunction(original => document.querySelector('canvas').toDataURL() !== original, first);
+  await page.click('.motion');
+  assert.equal(await page.locator('.motion').getAttribute('aria-label'), 'Play animation');
+  const paused = await frame();
+  const { x, y, width, height } = await page.locator('#knot').boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * .7, y + height * .6, { steps: 3 });
+  await page.mouse.up();
+  assert.ok(paused !== await frame(), 'dragging rotates the stopped loop');
+  assert.equal(await page.locator('.motion').getAttribute('aria-label'), 'Play animation');
+});
+
+test('animated navigation reveals the chart and respects a changed motion preference', async t => {
+  const page = await visit(t, { reducedMotion: 'no-preference' });
+  await page.waitForSelector('#knot.rendered');
+  assert.equal(await page.locator('.motion').getAttribute('aria-label'), 'Pause animation');
+  await page.click('.intro .button');
+  await page.waitForSelector('#ci.active');
+  const chart = page.locator('#ci .display-number');
+  assert.equal(await chart.evaluate(el => getComputedStyle(el).animationName), 'reveal-number');
+  await chart.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  assert.equal(await chart.evaluate(el => getComputedStyle(el).opacity), '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForSelector('.motion.paused');
+  assert.equal(await chart.evaluate(el => getComputedStyle(el).animationName), 'none');
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test('accessibility on desktop and mobile in ' + colorScheme + ' mode', async t => {
+    const page = await visit(t, { colorScheme });
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+    const check = () => page.evaluate(async () => {
+      const results = await window.axe.run();
+      return results.violations.map(v => [v.id, v.nodes.map(n => n.target.join(' '))]);
+    });
+    assert.deepEqual(await check(), []);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.deepEqual(await check(), []);
+    await page.click('.menu');
+    assert.deepEqual(await check(), []);
+    const articles = await page.locator('.case-link, .essays a').evaluateAll(links => links.map(el => el.href));
+    for (const url of articles) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+      assert.deepEqual(await check(), [], url + ' on mobile');
+      await page.setViewportSize({ width: 1280, height: 800 });
+      assert.deepEqual(await check(), [], url + ' on desktop');
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+  });
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 100" fill="#10110e">
+  <title>Angelico</title>
+  <path d="M0 56 31 22h4l12 8v28l-3 3-3-3V39L21 60h-6v-3l24-25-6-4L4 60H0z"/>
+  <path d="m66 0 3 3v15l-11 7v11l-3 3-3-3V22l11-7V3z
+           M86 13l-1 4-7 4v14l-11 6v16l-11 6v14L42 85h-5l1-4 12-7V60l11-6V38l11-6V18l9-5z
+           M62 100l-3-3V82l11-7V64l3-3 3 3v14l-11 7v12z"/>
+  <path fill-rule="evenodd" d="m82 30 13-8h4l18 19v3L86 60h-4zm6 3v19l22-11-13-13z"/>
+  <path d="m97 57 17-9h4l10 10v3h-5l-8-7-13 7h-6z"/>
+</svg>
