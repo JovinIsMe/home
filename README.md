@@ -10,7 +10,7 @@ The portfolio shows how I coordinated six teams to reclaim [253 GiB in productio
 
 ## Explore the work
 
-Scroll one slide at a time, swipe horizontally, use the left and right arrow keys, or open the slide index. On smaller screens, scroll through a longer slide before turning to the next one. The interactive loop on the cover supports dragging and pausing. The site respects system theme and reduced motion preferences.
+Scroll one slide at a time, swipe horizontally, use the left and right arrow keys, or open the slide index. On phones the page scrolls freely, and the buttons and swipes still turn slides. The interactive loop on the cover supports dragging and pausing. The site respects system theme and reduced motion preferences.
 
 The [case studies](https://jovinisme.github.io/home/#cases) cover engineering leadership, product delivery and security. The [essays](https://jovinisme.github.io/home/#writing) include [why I removed automatic retries](https://jovinisme.github.io/home/writing/automatic-retries.html) and [what I learned from two Rails 8.1 rollouts](https://jovinisme.github.io/home/writing/rails-upgrade.html). The broadcast simulation and fee example run locally using illustrative data.
 

@@ -109,6 +109,8 @@
     if (!event.cancelable || event.defaultPrevented || index.open || window.visualViewport?.scale > 1) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    // The stylesheet decides which screens are large enough to turn slides.
+    if (getComputedStyle(document.documentElement).scrollSnapType === 'none') return;
 
     if (event.timeStamp - lastWheel > 180) {
       wheelDistance = 0;

@@ -63,8 +63,11 @@
 * { box-sizing: border-box; }
 body, p, figure, h1, h2, h3 { margin: 0; }
 body { background: var(--surface); color: var(--text); isolation: isolate; }
-@media screen {
+/* Slides outgrow a phone screen, so let those scroll like an ordinary page. */
+@media screen and (min-width: 761px) and (min-height: 501px) {
   html:has(.controls) { scroll-snap-type: y mandatory; }
+}
+@media screen {
   body:has(.controls:not(.enhanced)) { padding-bottom: var(--foot); }
 }
 ::selection { background: var(--lemon); color: var(--ink); }

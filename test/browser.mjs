@@ -184,7 +184,7 @@ test('a wheel step, a large scroll and trackpad momentum each turn a single slid
 });
 
 test('tall slides expose their last line before advancing and on the way back', async t => {
-  const page = await visit(t, { viewport: { width: 390, height: 844 } }, '#ci');
+  const page = await visit(t, { viewport: { width: 800, height: 640 } }, '#ci');
   await aligned(page, 'ci');
   await page.mouse.move(155, 265);
   await page.mouse.wheel(0, 1500);
@@ -199,6 +199,28 @@ test('tall slides expose their last line before advancing and on the way back', 
     { deltaY: 100, ctrlKey: true }, { deltaY: 20, deltaX: 100 }, { deltaY: -100, shiftKey: true },
   ].every(options => window.dispatchEvent(new WheelEvent('wheel', { cancelable: true, ...options }))));
   assert.ok(untouched);
+});
+
+test('phones scroll freely while the slide buttons keep working', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 } }, '#ci');
+  await aligned(page, 'ci');
+  const snap = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType);
+  for (const [width, height, expected] of [
+    [390, 844, 'none'], [667, 375, 'none'], [844, 390, 'none'], [768, 1024, 'y mandatory'], [1440, 900, 'y mandatory'],
+  ]) {
+    await page.setViewportSize({ width, height });
+    assert.equal(await snap(), expected, width + ' × ' + height);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => document.querySelector('#ci').scrollIntoView());
+  const start = await page.evaluate(() => scrollY);
+  await page.mouse.move(155, 265);
+  await page.mouse.wheel(0, 137);
+  await page.waitForFunction(y => Math.abs(scrollY - y - 137) <= 1, start);
+  await page.waitForTimeout(300);
+  assert.ok(Math.abs(await page.evaluate(() => scrollY) - start - 137) <= 1);
+  await page.click('.next');
+  await aligned(page, 'database');
 });
 
 test('printing exposes the same single-column reading order as the text download', async t => {
