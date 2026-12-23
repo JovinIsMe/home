@@ -50,7 +50,9 @@ The build copies the static site into `build/`. The browser tests serve it local
 
 ## GitHub Pages
 
-The source lives on `main`. The build targets the root of the `gh-pages` branch as its [Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). When ready to publish, `npm run deploy` tests and builds the site, then pushes the output to `gh-pages`. Running the build and tests alone keeps everything local.
+The source lives on `main`. When `main` changes, [pages.yml](.github/workflows/pages.yml) tests and builds the site, then publishes `build/`. Pull requests run the same tests without publishing. The browser suite runs as its own job and doesn't hold back a release.
+
+This needs one repository setting. Under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. While the source is a branch instead, the workflow can't publish, and `npm run deploy` still pushes a tested build to `gh-pages`.
 
 The page uses relative asset paths, native fragment links and a `.nojekyll` file. All stories and chart labels are in the HTML and remain readable without JavaScript. If the site moves, update `homepage` in [package.json](package.json), the absolute URLs in [public/index.html](public/index.html) and each article, [sitemap.xml](public/sitemap.xml) and [robots.txt](public/robots.txt). Regenerate the résumé and previews with `npm run assets`.
 
