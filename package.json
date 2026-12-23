@@ -11,7 +11,7 @@
   },
   "scripts": {
     "start": "sirv public --dev --port 3000",
-    "test": "node --check public/deck.js && node --check public/knot.js && node --check public/theme.js && node --check public/broadcast.js && node --check public/reading.js && node --check public/journal/photos.js && node --test test/site.test.mjs",
+    "test": "node --check public/deck.js && node --check public/knot.js && node --check public/theme.js && node --check public/broadcast.js && node --check public/reading.js && node --check public/journal/photos.js && node --check public/wait-for-me/course.js && node --check public/wait-for-me/engine.js && node --check public/wait-for-me/draw.js && node --check public/wait-for-me/audio.js && node --check public/wait-for-me/game.js && node --test test/site.test.mjs test/game.test.mjs",
     "build": "node scripts/build.mjs",
     "predeploy": "npm test && npm run build",
     "deploy": "gh-pages -d build --nojekyll --user \"Jovin Angelico <jovin.angelico@live.com>\"",

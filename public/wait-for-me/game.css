@@ -1,0 +1,150 @@
+/* The scene keeps its own colors. Everything around it follows the site theme. */
+body { min-height: 100dvh; }
+.game-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: clamp(56px, 8svh, 80px);
+}
+.game-head h1 { font-size: clamp(22px, 2.6vw, 42px); line-height: 1; letter-spacing: -.045em; margin: 0; white-space: nowrap; }
+.back { justify-self: start; }
+.back .icon { transform: rotate(180deg); }
+.text-link.back:hover .icon { transform: rotate(180deg) translateX(4px); }
+.game-head .theme { justify-self: end; }
+
+.game {
+  --width: min(100%, (100dvh - 270px) * 16 / 9, 1400px);
+  outline: 0;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.game-controls, .play, .fine-print, .fallback { width: var(--width); min-width: min(100%, 480px); margin-inline: auto; }
+.game-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 28px);
+  background: var(--ink);
+  color: var(--paper);
+  padding-left: 1.2em;
+}
+.game-controls p { flex: 1; }
+.scene span { opacity: .72; margin-right: .5em; }
+.scene b { color: var(--lemon); font-weight: inherit; }
+.time { min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.game-controls button { min-height: 44px; min-width: 44px; padding-inline: 1.1em; border-left: 1px solid #55564e; text-transform: inherit; }
+.game-controls button:enabled:hover { background: var(--lemon); color: var(--ink); }
+.game-controls button:disabled { opacity: .55; cursor: default; }
+.game-controls button:focus-visible { outline-color: var(--lemon); outline-offset: -4px; }
+#sound { min-width: 9.6em; }
+#sound + button { margin-left: calc(-1 * clamp(10px, 2vw, 28px)); }
+.ticket { display: flex; gap: 5px; background: var(--paper); padding: 5px 8px; }
+.ticket i { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; }
+.ticket i.punched { background: var(--ink); }
+
+.play { display: grid; }
+.stage { grid-area: 1 / 1; position: relative; aspect-ratio: 16 / 9; background: var(--ink); overflow: hidden; }
+.stage > * { display: block; width: 100%; height: 100%; }
+.stage .poster { position: static; object-fit: cover; }
+#playfield, #hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+#hold {
+  width: 100%;
+  min-height: clamp(56px, 9svh, 84px);
+  background: var(--lemon);
+  color: var(--ink);
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 3px solid var(--ink);
+}
+:root[data-theme="dark"] #hold { border-color: var(--lemon); }
+#hold.held { background: var(--ink); color: var(--lemon); }
+#hold:disabled { background: var(--line); color: var(--text); cursor: default; }
+#hold:focus-visible { outline-offset: -9px; }
+
+.panel {
+  grid-area: 1 / 1;
+  place-self: center end;
+  z-index: 1;
+  width: min(42%, 440px);
+  margin-right: 3%;
+  padding: clamp(16px, 1.8vw, 28px);
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.panel h2 { font-size: clamp(25px, 2.7vw, 44px); line-height: .98; letter-spacing: -.045em; margin: .3em 0 .35em; outline: 0; }
+.panel p:not(.mono) { font-size: clamp(15px, 1.25vw, 19px); line-height: 1.4; }
+.panel dl { display: flex; flex-wrap: wrap; gap: .5em 1.6em; margin: .8em 0; }
+.panel dl:empty { display: none; }
+.panel dt { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .03em; color: var(--secondary); }
+.panel dd { margin: 0; font-size: clamp(20px, 1.8vw, 28px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.panel .award { background: var(--lemon); color: var(--ink); padding: .5em .75em; margin-bottom: .8em; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 1em; }
+.panel-actions .button { flex: 1 0 100%; min-height: 48px; }
+.fine-print {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 24px;
+  color: var(--secondary);
+  font-size: 16px;
+  padding-top: 10px;
+}
+.fine-print label { display: inline-flex; align-items: center; gap: .6em; min-height: 44px; cursor: pointer; }
+.fine-print input { width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
+.fallback { padding-top: 12px; line-height: 1.5; }
+.fallback a { text-decoration: underline; }
+.announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel { animation: arrive .22s ease-out; }
+  @keyframes arrive { from { transform: translateY(18px); opacity: 0; } }
+}
+
+/* On a phone, results sit under the scene and the button stays near the thumb. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .game-head { width: 100%; padding-inline: 12px; }
+  .game-head .back { font-size: 14px; gap: .4em; }
+  .game { width: 100%; --width: 100%; }
+  .stage { grid-area: auto; }
+  .panel { grid-area: auto; width: auto; margin: 0; border-width: 0 0 3px; box-shadow: none; place-self: stretch; }
+  .panel h2 { font-size: 29px; }
+  .panel p:not(.mono) { font-size: 17px; }
+  #hold { min-height: clamp(110px, 27svh, 240px); font-size: 28px; }
+  .game-controls { padding-left: 12px; gap: 10px; font-size: 12px; letter-spacing: 0; }
+  .game-controls button { padding-inline: 10px; }
+  .scene span { display: block; }
+  #sound { min-width: 0; }
+  #sound + button { margin-left: -10px; }
+  .fine-print, .fallback { padding-inline: 12px; }
+  .panel:not([hidden]) ~ .dock #hold { min-height: 72px; }
+  .panel:not([hidden]) ~ .dock #hold:disabled { display: none; }
+}
+
+/* A short landscape screen gets the scene and a tall button beside it. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .game-head { min-height: 44px; }
+  .game-head h1 { font-size: 20px; }
+  .game-head .back { font-size: 14px; }
+  .game { --width: 100%; padding-bottom: 8px; }
+  .game-head, .game { width: calc(100% - max(24px, env(safe-area-inset-left) + env(safe-area-inset-right))); }
+  .play { grid-template-columns: minmax(0, calc((100dvh - 100px) * 16 / 9)) minmax(84px, 1fr); }
+  .game-controls { font-size: 12px; }
+  .dock { grid-area: 1 / 2; display: grid; }
+  #hold { font-size: 18px; padding: 6px; }
+  .panel { width: min(54%, 330px); max-height: 94%; overflow-y: auto; padding: 12px; box-shadow: none; }
+  .panel h2 { font-size: 21px; margin: .15em 0; }
+  .panel p:not(.mono) { font-size: 14px; }
+  .panel dl, .panel .award { margin-block: .35em; }
+  .panel dd { font-size: 17px; }
+  .panel-actions { margin-top: .4em; }
+  .panel-actions .button { min-height: 44px; }
+}
+@media print { .game-controls, .dock, .panel, .fine-print, .theme { display: none; } }
+@media (max-width: 350px) { .ticket { display: none; } }

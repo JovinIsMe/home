@@ -16,6 +16,8 @@ The [case studies](https://jovinisme.github.io/home/#cases) cover engineering le
 
 In [Beyond engineering](https://jovinisme.github.io/home/journal/), I write about training at home, reading about human behavior, choosing difficult problems, and what I value in a manager. The journal includes four travel photographs, a mountain portrait in Leadership and two AI-generated illustrations of training and reading.
 
+In [Wait for Me!](https://jovinisme.github.io/home/wait-for-me/), a one-button arcade game linked from Travel, Jovin swings across six scenes to catch the bus in the mountain photo. Hold the button, the scene or Space to swing, release to fly, and hold again to catch. Press Escape or P to pause, and R on the results to try again.
+
 ## Work locally
 
 Open [public/index.html](public/index.html) directly, or use Node.js 22 and npm to start a development server.
@@ -32,6 +34,7 @@ Visit [localhost:3000](http://localhost:3000/). The Docker alternative is `docke
 - The [journal](public/journal/index.html) uses local images. The Travel [photo viewer](public/journal/photos.js) supports swipes, arrow keys and Escape. Without JavaScript each travel photo opens directly. Instagram opens via a plain link, so the site works without third-party scripts or API credentials.
 - [styles.css](public/styles.css) contains the shared layout, [sections.css](public/sections.css) styles the new sections, [reading.css](public/reading.css) styles the articles and [print.css](public/print.css) lays out the résumé.
 - [deck.js](public/deck.js) handles slide navigation. [theme.js](public/theme.js) applies the same theme preference across the site and aligns direct links after fonts load. The cover loop, broadcast and article interactions live in [knot.js](public/knot.js), [broadcast.js](public/broadcast.js) and [reading.js](public/reading.js).
+- The game lives in [wait-for-me](public/wait-for-me/). [course.js](public/wait-for-me/course.js) holds the layout, [engine.js](public/wait-for-me/engine.js) the rules, [draw.js](public/wait-for-me/draw.js) the artwork, [audio.js](public/wait-for-me/audio.js) the sound and [game.js](public/wait-for-me/game.js) the controls and records. Its scripts load only on that page. Run its rules alone with `node --test test/game.test.mjs`.
 - [angelico.svg](public/angelico.svg) is the full logo for the header, social preview and home screen. [mark.svg](public/mark.svg) is the smaller favicon.
 - Run `npm run assets` with Google Chrome installed after changing the copy, cover, logo, travel photos or print layout. Review both résumé files, the [article previews](public/previews/), social image, travel thumbnails, touch icon and fallback graphic before committing them.
 

@@ -6,9 +6,10 @@ const publicRoot = new URL('../public/', import.meta.url);
 const read = name => readFileSync(new URL(name, publicRoot), 'utf8');
 const files = new Set(readdirSync(publicRoot, { recursive: true }));
 const html = read('index.html');
-const articles = [...files].filter(file => file.endsWith('.html') && file !== 'index.html');
+const game = 'wait-for-me/index.html';
+const pages = [...files].filter(file => file.endsWith('.html'));
+const articles = pages.filter(file => file !== 'index.html' && file !== game);
 const canonical = file => homepage + file.replace(/index\.html$/, '');
-const pages = ['index.html', ...articles];
 const manifest = JSON.parse(read('manifest.json'));
 const { homepage } = JSON.parse(read('../package.json'));
 const section = id => html.split('<section id="' + id + '"')[1].split('</section>')[0];
@@ -80,7 +81,7 @@ test('the search profile, social preview, sitemap and downloads point to the sam
     assert.ok(html.includes('"./' + url.slice(homepage.length) + '"'));
   }
   const locations = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  assert.deepEqual(locations.sort(), [homepage, person.subjectOf.url, ...articles.map(canonical)].sort());
+  assert.deepEqual(locations.sort(), [person.subjectOf.url, ...pages.map(canonical)].sort());
   assert.ok(read('robots.txt').includes('Sitemap: ' + homepage + 'sitemap.xml'));
 });
 
@@ -109,6 +110,25 @@ test('each case study, essay and journal is directly linked, readable and sharea
     titles.add(schema.headline);
   }
   assert.equal(titles.size, articles.length);
+});
+
+test('the game is reached from Travel, shareable and served from local files', () => {
+  const page = read(game);
+  const travel = read('journal/index.html').split('<section id="travel"')[1].split('</section>')[0];
+  assert.match(travel, /href="\.\.\/wait-for-me\/index\.html">Play Wait for Me!/);
+  assert.equal(travel.match(/class="photo-link"/g).length, 4);
+  assert.ok(page.includes('href="../journal/index.html#travel"'));
+  assert.ok(page.includes('rel="canonical" href="' + canonical(game) + '"'));
+  assert.ok(page.includes('property="og:url" content="' + canonical(game) + '"'));
+  assert.ok(page.includes('property="og:image" content="' + homepage + 'previews/wait-for-me.png"'));
+  const preview = readFileSync(new URL('previews/wait-for-me.png', publicRoot));
+  assert.deepEqual([preview.readUInt32BE(16), preview.readUInt32BE(20)], [1200, 630]);
+  const scripts = [...page.matchAll(/<script defer src="\.\/(\w+)\.js"/g)].map(([, name]) => name);
+  assert.deepEqual(scripts, ['course', 'engine', 'draw', 'audio', 'game']);
+  assert.doesNotMatch(page, /(?:src|href)="(?:\/|https?:(?!\/\/jovinisme))/);
+  for (const other of pages.filter(file => file !== game)) {
+    assert.doesNotMatch(read(other), /<script[^>]+wait-for-me/, other);
+  }
 });
 
 test('personal stories are linked from the gallery and kept out of the résumé', () => {

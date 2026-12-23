@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>Wait for Me! — A one-button chase by Jovin Angelico</title>
+  <meta name="description" content="Jovin Angelico has just closed his laptop and the last bus is leaving. Swing across six scenes and land on its roof in this one-button arcade game.">
+  <meta name="author" content="Jovin Angelico">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://jovinisme.github.io/home/wait-for-me/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jovinisme.github.io/home/wait-for-me/">
+  <meta property="og:title" content="Wait for Me! — A one-button chase">
+  <meta property="og:description" content="The laptop is closed. The bus is leaving. Hold to swing, let go to fly.">
+  <meta property="og:image" content="https://jovinisme.github.io/home/previews/wait-for-me.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A drawing of Jovin in a dark coat, leaping from a cable toward the roof of a small blue bus in the mountains">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./game.css">
+  <script defer src="./course.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./draw.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
+  </svg>
+  <a href="#game" class="skip">Skip to game</a>
+  <header class="game-head wrap">
+    <a class="back text-link" href="../journal/index.html#travel"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Back to Travel</a>
+    <h1>Wait for me!</h1>
+    <button type="button" class="theme icon-button" hidden aria-label="Switch to dark mode">
+      <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+    </button>
+  </header>
+  <main id="game" class="game wrap" tabindex="-1">
+    <div class="game-controls mono" hidden>
+      <p class="scene"><span id="scene-number">01 / 06</span> <b id="scene-name">Clock Out</b></p>
+      <span class="ticket" id="ticket" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="time" id="time">0.00</span>
+      <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      <button type="button" id="pause" disabled>Pause</button>
+    </div>
+    <div class="play">
+      <div class="stage">
+        <img class="poster" src="../previews/wait-for-me.png" width="1200" height="630" alt="Jovin leaping from a cable toward the roof of a small blue bus in the mountains">
+        <canvas id="playfield" width="960" height="540" aria-hidden="true" hidden></canvas>
+      </div>
+      <section class="panel" id="panel" aria-labelledby="panel-title" hidden>
+        <p class="mono" id="panel-kicker"></p>
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <p id="panel-text"></p>
+        <dl id="panel-stats"></dl>
+        <p class="award" id="panel-award" hidden></p>
+        <div class="panel-actions">
+          <button type="button" class="button" id="primary"></button>
+          <button type="button" class="text-link" id="secondary"></button>
+          <a class="text-link" href="../journal/index.html#travel">Back to Travel</a>
+        </div>
+      </section>
+      <div class="dock" hidden>
+        <button type="button" id="hold" aria-describedby="how"><span id="hold-label">Hold to swing</span></button>
+      </div>
+    </div>
+    <div class="fine-print">
+      <p id="how">Hold to swing. Release to fly. Hold again to catch. Press the button, the scene or Space.</p>
+      <label id="tap-setting" hidden><input type="checkbox" id="tap"> Tap instead of holding</label>
+    </div>
+    <p class="fallback" id="fallback">You have just closed your laptop and the last bus is leaving without you. This arcade chase needs JavaScript and canvas drawing to run. <a href="../journal/index.html#travel">Go back to the travel photos</a>, where the bus is still on the road.</p>
+    <p class="announce" id="announce" role="status"></p>
+  </main>
+</body>
+</html>

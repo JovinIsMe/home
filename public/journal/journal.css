@@ -80,7 +80,17 @@
 .mark-study label { display: inline-flex; align-items: center; gap: .7em; cursor: pointer; min-height: 44px; }
 .mark-study input { accent-color: var(--action); width: 1.2em; height: 1.2em; margin: 0; }
 .travel-photo figcaption, .mark-study label { font-size: clamp(15px, 1.1vw, 18px); color: var(--secondary); }
-.travel-photo figcaption { margin: .75em 0 2em; }
+.travel-photo figcaption { margin: .75em 0 1em; }
+.bus-invite {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+  margin-bottom: clamp(22px, 2.5vw, 42px);
+}
+.bus-invite p { flex: 1; font-size: clamp(19px, 1.7vw, 27px); font-weight: 650; line-height: 1.2; }
+.tiny-bus { width: clamp(64px, 6vw, 92px); height: auto; flex-shrink: 0; overflow: visible; }
 .travel-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -120,6 +130,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .photo-link img { transition: transform .4s; }
   .photo-link:is(:hover, :focus-visible) img { transform: scale(1.035); }
+  .bus-invite:has(.button:is(:hover, :focus-visible)) .tiny-bus { animation: pull-away .55s ease-out forwards; }
+  @keyframes pull-away {
+    35% { transform: translate(2px, 4px); }
+    60% { transform: translate(8px, -1px); }
+    100% { transform: translate(12px, 0); }
+  }
 }
 .photo-viewer {
   width: min(1500px, 100% - 24px);
@@ -172,8 +188,11 @@
   .contents .mono { grid-column: 1 / -1; }
   .contents a { gap: .55em; }
   .entries h2 { font-size: clamp(34px, 8.5vw, 51px); }
-  .travel-photo figcaption { margin-bottom: 1.25em; }
   .journal-end .signoff { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .bus-invite { flex-wrap: wrap; }
+  .bus-invite .button { flex: 1 0 100%; }
 }
 @media screen and (max-width: 640px) {
   .leadership-quote { display: block; }
@@ -190,6 +209,6 @@
   .journal-end { margin-top: 20pt; padding-top: 10pt; }
   .journal-end .actions, .mark-study figcaption { display: none; }
   .drawing, .print, .travel-photo { max-width: 52%; margin-bottom: 12pt; break-inside: avoid; }
-  .photo-link::after, .photo-viewer { display: none; }
+  .photo-link::after, .photo-viewer, .bus-invite { display: none; }
   .travel-strip { max-width: 70%; }
 }

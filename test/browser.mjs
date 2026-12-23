@@ -619,3 +619,51 @@ for (const colorScheme of ['light', 'dark']) {
     }
   });
 }
+
+test('the bus invitation and photo viewer remain independent', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 } }, 'journal/index.html#travel');
+  assert.equal(await page.locator('#travel .photo-link').count(), 4);
+  await page.click('.travel-photo .photo-link');
+  await page.getByRole('dialog', { name: 'Travel photographs' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Play Wait for Me!' }).click();
+  await page.waitForURL(site + 'wait-for-me/index.html');
+  await page.getByRole('link', { name: 'Back to Travel' }).click();
+  await page.waitForSelector('#travel:target');
+  assert.equal(await page.locator('#leadership a img').count(), 0);
+});
+
+test('the game starts, pauses, resumes and retries from the keyboard', async t => {
+  const page = await visit(t, {}, 'wait-for-me/');
+  const time = () => page.locator('#time').innerText();
+  assert.equal(await page.locator('h1').count(), 1);
+  await page.locator('#hold').focus();
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => document.querySelector('#time').textContent !== '0.00');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Resume' }).waitFor();
+  const paused = await time();
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(200);
+  assert.equal(await time(), paused);
+  await page.getByRole('button', { name: 'Resume' }).click();
+  assert.equal(await time(), paused);
+  // Holding through the whole arc is always a miss.
+  await page.keyboard.down('Space');
+  await page.getByRole('heading', { name: 'Wound right back.' }).waitFor();
+  await page.keyboard.up('Space');
+  await page.keyboard.press('r');
+  assert.equal(await time(), '0.00');
+  assert.equal(await page.locator('#panel').isVisible(), false);
+});
+
+test('Space still plays after clicking a setting', async t => {
+  const page = await visit(t, {}, 'wait-for-me/');
+  for (const control of ['#sound', '#tap', '.theme']) {
+    await page.click(control);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'hold', control);
+  }
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('#time').textContent !== '0.00');
+  assert.equal(await page.locator('#sound').getAttribute('aria-pressed'), 'true');
+});
