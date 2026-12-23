@@ -1,6 +1,6 @@
 # Jovin Angelico
 
-[Portfolio](https://jovinisme.github.io/home/) · [One-page résumé](public/Jovin-Angelico-Resume.pdf) · [Plain text](public/Jovin-Angelico-Resume.txt) · [LinkedIn](https://www.linkedin.com/in/jovinangelico/)
+[Portfolio](https://jovinisme.github.io/home/) · [Personal journal](https://jovinisme.github.io/home/journal/) · [One-page résumé](public/Jovin-Angelico-Resume.pdf) · [Plain text](public/Jovin-Angelico-Resume.txt) · [LinkedIn](https://www.linkedin.com/in/jovinangelico/) · [Instagram](https://www.instagram.com/djangelico/)
 
 [![Jovin Angelico, Technical Expert at Vidio](public/social-image.png)](https://jovinisme.github.io/home/)
 
@@ -10,9 +10,11 @@ The portfolio shows how I coordinated six teams to reclaim [253 GiB in productio
 
 ## Explore the work
 
-Scroll, swipe horizontally, use the left and right arrow keys, or open the slide index to scan the results. Each story has a direct link. The interactive loop on the cover supports dragging and pausing. The site respects system theme and reduced motion preferences.
+Scroll one slide at a time, swipe horizontally, use the left and right arrow keys, or open the slide index. On smaller screens, scroll through a longer slide before turning to the next one. The interactive loop on the cover supports dragging and pausing. The site respects system theme and reduced motion preferences.
 
 The [case studies](https://jovinisme.github.io/home/#cases) cover engineering leadership, product delivery and security. The [essays](https://jovinisme.github.io/home/#writing) include [why I removed automatic retries](https://jovinisme.github.io/home/writing/automatic-retries.html) and [what I learned from two Rails 8.1 rollouts](https://jovinisme.github.io/home/writing/rails-upgrade.html). The broadcast simulation and fee example run locally using illustrative data.
+
+In [Beyond engineering](https://jovinisme.github.io/home/journal/), I write about training at home, reading about human behavior, choosing difficult problems, and what I value in a manager. The journal includes my travel photograph and two AI-generated illustrations of training and reading.
 
 ## Work locally
 
@@ -27,8 +29,9 @@ Visit [localhost:3000](http://localhost:3000/). The Docker alternative is `docke
 
 - Edit the stories, dates and résumé in [public/index.html](public/index.html). Chart values and their labels live alongside the stories. Both résumé formats use the same name, role, contact information, summary and experience in the print layout.
 - Edit the standalone articles in [case-studies](public/case-studies/) and [writing](public/writing/). Each page includes its own description, structured data, section links and related reading.
+- The [journal](public/journal/index.html) and [its stylesheet](public/journal/journal.css) use local images. The same images link to individual entries from the portfolio. Instagram opens via a plain link, so the site works without third-party scripts or API credentials.
 - [styles.css](public/styles.css) contains the shared layout, [sections.css](public/sections.css) styles the new sections, [reading.css](public/reading.css) styles the articles and [print.css](public/print.css) lays out the résumé.
-- [deck.js](public/deck.js) handles navigation. [theme.js](public/theme.js) applies the same theme preference across the site. The cover loop, broadcast and article interactions live in [knot.js](public/knot.js), [broadcast.js](public/broadcast.js) and [reading.js](public/reading.js).
+- [deck.js](public/deck.js) handles slide navigation. [theme.js](public/theme.js) applies the same theme preference across the site and aligns direct links after fonts load. The cover loop, broadcast and article interactions live in [knot.js](public/knot.js), [broadcast.js](public/broadcast.js) and [reading.js](public/reading.js).
 - [angelico.svg](public/angelico.svg) is the full logo for the header, social preview and home screen. [mark.svg](public/mark.svg) is the smaller favicon.
 - Run `npm run assets` with Google Chrome installed after changing the copy, cover, logo or print layout. Review both résumé files, the social images including [article previews](public/previews/), touch icon and fallback graphic before committing them.
 

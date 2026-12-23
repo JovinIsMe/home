@@ -90,6 +90,26 @@ try {
       await page.screenshot({ path: fileURLToPath(asset('previews/' + file.replace('.html', '.png'))) });
     }
   }
+
+  // Reuse the journal's three image links as a single social preview.
+  await page.goto(asset('index.html').href + '#beyond');
+  await page.addStyleTag({ content: `
+    html:root { --mast: 0px; --foot: 0px; --gutter: 36px; }
+    .masthead, .controls, .slide:not(#beyond), .actions, .journal-gallery span { display: none; }
+    #beyond { margin: 0; padding-block: 36px; }
+    .beyond-copy .kicker { font-size: 16px; }
+    .beyond-copy p:not(.kicker) { font-size: 21px; }
+    .beyond-copy h2 { font-size: 78px; }
+  ` });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.querySelectorAll('.journal-gallery img'), img => img.decode()));
+    const slide = document.querySelector('#beyond');
+    if (slide.offsetHeight !== innerHeight || slide.scrollWidth > slide.clientWidth) {
+      throw new Error('Journal preview does not fit the sharing image');
+    }
+  });
+  await page.screenshot({ path: fileURLToPath(asset('previews/journal.png')) });
 } finally {
   await browser.close();
 }

@@ -7,6 +7,8 @@
   const indexLinks = index.querySelector('nav');
   const previous = document.querySelector('.previous');
   const next = document.querySelector('.next');
+  const masthead = document.querySelector('.masthead');
+  const controls = document.querySelector('.controls');
   const number = document.getElementById('number');
   document.getElementById('total').textContent = String(slides.length).padStart(2, '0');
   const format = n => String(n + 1).padStart(2, '0');
@@ -97,6 +99,47 @@
     event.preventDefault();
     goTo(targets[event.key]);
   });
+
+  // Count a trackpad flick and its momentum as one turn. Leave zoom, horizontal
+  // gestures and scrolling inside the index to the browser.
+  let lastWheel = 0;
+  let wheelDistance = 0;
+  let turned = false;
+  addEventListener('wheel', event => {
+    if (!event.cancelable || event.defaultPrevented || index.open || window.visualViewport?.scale > 1) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    if (event.timeStamp - lastWheel > 180) {
+      wheelDistance = 0;
+      turned = false;
+    }
+    lastWheel = event.timeStamp;
+    if (turned) {
+      event.preventDefault();
+      return;
+    }
+
+    const direction = Math.sign(event.deltaY);
+    const slide = slides[current];
+    const rect = slide.getBoundingClientRect();
+    const remaining = direction > 0
+      ? rect.bottom - controls.getBoundingClientRect().top
+      : masthead.getBoundingClientRect().bottom - rect.top;
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight :
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+    const delta = event.deltaY * unit;
+
+    // Scroll normally through a tall slide, stopping at its far edge first.
+    if (remaining > 2 && Math.abs(delta) < remaining) return;
+    event.preventDefault();
+    if (Math.sign(wheelDistance) !== direction) wheelDistance = 0;
+    wheelDistance += delta;
+    if (Math.abs(wheelDistance) < 24 && event.deltaMode === WheelEvent.DOM_DELTA_PIXEL) return;
+    turned = true;
+    if (remaining > 2) slide.scrollIntoView({ block: direction > 0 ? 'end' : 'start' });
+    else slides[current + direction]?.scrollIntoView({ block: direction > 0 ? 'start' : 'end' });
+  }, { passive: false });
 
   let touch;
   document.addEventListener('touchstart', event => {

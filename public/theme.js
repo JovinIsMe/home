@@ -2,6 +2,17 @@
 (() => {
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
+  // Open a shared link at its final position, after local fonts have settled.
+  // Leave the browser's own scroll restoration intact on reload and Back.
+  const landing = location.hash;
+  addEventListener('pageshow', async () => {
+    await document.fonts.ready;
+    if (landing && landing === location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+      document.getElementById(landing.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
+    root.classList.add('ready');
+  }, { once: true });
+
   let preference;
   try {
     const saved = localStorage.getItem('ja-theme');

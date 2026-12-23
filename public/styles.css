@@ -32,7 +32,6 @@
   color-scheme: light;
   scroll-padding-top: var(--mast);
   scroll-padding-bottom: var(--foot);
-  scroll-behavior: smooth;
   font-family: "Space Grotesk", Arial, sans-serif;
   letter-spacing: -.025em;
 }
@@ -65,6 +64,7 @@
 body, p, figure, h1, h2, h3 { margin: 0; }
 body { background: var(--surface); color: var(--text); isolation: isolate; }
 @media screen {
+  html:has(.controls) { scroll-snap-type: y mandatory; }
   body:has(.controls:not(.enhanced)) { padding-bottom: var(--foot); }
 }
 ::selection { background: var(--lemon); color: var(--ink); }
@@ -190,16 +190,27 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .theme .icon { width: 23px; height: 23px; transition: transform .3s; }
 .theme:hover .icon { transform: rotate(-25deg); }
 .menu { display: none; }
-.slide {
-  min-height: calc(100svh - var(--mast) - var(--foot));
-  padding-top: var(--gap);
-  scroll-snap-align: start;
-  outline: 0;
+/* Keep the printed résumé in normal reading order. */
+@media screen {
+  .slide {
+    position: relative;
+    min-height: calc(100dvh - var(--mast) - var(--foot));
+    padding-top: var(--gap);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    outline: 0;
+  }
+  /* The end point keeps the last line of a tall slide reachable in WebKit. */
+  .slide::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    pointer-events: none;
+    scroll-snap-align: end;
+  }
 }
 .slide + .slide { margin-top: calc(var(--foot) + var(--gap)); }
-@media (min-width: 960px) and (min-height: 680px) {
-  html:has(.controls) { scroll-snap-type: y proximity; }
-}
 
 /* Cover */
 .cover { display: grid; grid-template-rows: 1fr auto; gap: var(--gap); }
@@ -612,6 +623,8 @@ h2 {
 .contact h2 { font-size: clamp(76px, 9vw, 168px); }
 .contact-copy { padding-left: .16em; }
 .contact-copy > p:not(.kicker) { max-width: 34em; }
+.contact-copy p a { text-decoration: underline; text-underline-offset: .18em; }
+.contact-copy p a:hover { background: var(--lemon); color: var(--ink); }
 .contact-copy > p:not(.kicker) + p { margin-top: .8em; }
 .email {
   margin: clamp(24px, 4.25svh, 65px) 0;
@@ -752,7 +765,6 @@ dialog nav a .icon { width: .95em; height: .95em; }
   :root { --mast: 72px; --foot: 66px; --gap: 18px; }
   .header-row nav { gap: 1.3vw; }
 
-  .slide { min-height: 0; }
   .slide + .slide { margin-top: 50px; }
   .intro { padding-block: 6px; }
   .role { font-size: 12px; }
@@ -779,7 +791,6 @@ dialog nav a .icon { width: .95em; height: .95em; }
   .timeline h3 { font-size: 25px; }
   .contact {
     grid-template-columns: 56% 1fr;
-    min-height: calc(100svh - var(--mast) - var(--foot));
     padding-bottom: 2em;
     align-content: center;
   }
@@ -807,7 +818,7 @@ dialog nav a .icon { width: .95em; height: .95em; }
   .masthead:has(.menu.enhanced) .local { display: flex; margin-right: auto; }
   .hero, .story, .career, .contact { grid-template-columns: minmax(0, 1fr); }
   .hero { gap: 16px; grid-template-rows: auto 1fr; }
-  .cover { min-height: calc(100svh - var(--mast) - var(--foot)); gap: 12px; }
+  .cover { gap: 12px; }
   .intro { padding: 4px 0 0; }
   h1 { font-size: min(20vw, 120px); margin: .17em 0 .18em -.035em; }
   .pitch { max-width: 34em; font-size: clamp(16px, 3.4vw, 19px); }
@@ -887,7 +898,9 @@ dialog nav a .icon { width: .95em; height: .95em; }
   .art { min-height: 154px; }
   .highlights a { padding-block: 10px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html.ready { scroll-behavior: smooth; }
+}
 @media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; scroll-snap-type: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

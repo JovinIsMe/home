@@ -6,7 +6,8 @@ const publicRoot = new URL('../public/', import.meta.url);
 const read = name => readFileSync(new URL(name, publicRoot), 'utf8');
 const files = new Set(readdirSync(publicRoot, { recursive: true }));
 const html = read('index.html');
-const articles = [...files].filter(file => /^(case-studies|writing)\/.*\.html$/.test(file));
+const articles = [...files].filter(file => file.endsWith('.html') && file !== 'index.html');
+const canonical = file => homepage + file.replace(/index\.html$/, '');
 const pages = ['index.html', ...articles];
 const manifest = JSON.parse(read('manifest.json'));
 const { homepage } = JSON.parse(read('../package.json'));
@@ -48,7 +49,7 @@ test('all local assets work from the project subdirectory with case-sensitive fi
   assert.doesNotMatch(html, /%PUBLIC_URL%|(?:src|href)="\//);
   for (const ref of references) {
     assert.ok(new URL(ref, homepage).href.startsWith(homepage), ref);
-    assert.ok(files.has(ref.slice(2)), ref);
+    assert.ok(files.has(ref.slice(2).split('#')[0]), ref);
   }
   assert.ok(files.has('.nojekyll'));
   assert.equal(new URL(manifest.start_url, homepage).href, homepage);
@@ -79,25 +80,26 @@ test('the search profile, social preview, sitemap and downloads point to the sam
     assert.ok(html.includes('"./' + url.slice(homepage.length) + '"'));
   }
   const locations = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  assert.deepEqual(locations.sort(), [homepage, person.subjectOf.url, ...articles.map(file => homepage + file)].sort());
+  assert.deepEqual(locations.sort(), [homepage, person.subjectOf.url, ...articles.map(canonical)].sort());
   assert.ok(read('robots.txt').includes('Sitemap: ' + homepage + 'sitemap.xml'));
 });
 
-test('each case study and essay is directly linked, readable and shareable', () => {
+test('each case study, essay and journal is directly linked, readable and shareable', () => {
   assert.equal(articles.filter(name => name.startsWith('case-studies/')).length, 3);
   assert.equal(articles.filter(name => name.startsWith('writing/')).length, 5);
   const titles = new Set();
   for (const file of articles) {
     const page = read(file);
-    const group = file.startsWith('case-studies/') ? 'cases' : 'writing';
+    const group = { 'case-studies': 'cases', writing: 'writing', journal: 'beyond' }[file.split('/')[0]];
     assert.ok(section(group).includes('href="./' + file + '"'), file);
     assert.ok(page.includes('href="../index.html#' + group + '"'));
     const schema = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema['@type'], 'Article');
     assert.equal(schema.author.name, 'Jovin Angelico');
-    assert.equal(schema.url, homepage + file);
+    assert.equal(schema.url, canonical(file));
     assert.ok(page.includes('rel="canonical" href="' + schema.url + '"'));
-    assert.ok(page.includes('<h1>' + schema.headline + '</h1>'));
+    const headline = page.match(/<h1>(.*?)<\/h1>/)[1].replace('<br>', '').replace(/\.$/, '');
+    assert.equal(headline, schema.headline);
     assert.ok(page.includes('content="' + schema.description + '"'));
     assert.ok(page.includes('property="og:image" content="' + schema.image + '"'));
     assert.ok(schema.image.startsWith(homepage + 'previews/'));
@@ -107,6 +109,24 @@ test('each case study and essay is directly linked, readable and shareable', () 
     titles.add(schema.headline);
   }
   assert.equal(titles.size, articles.length);
+});
+
+test('personal stories are linked from the gallery and kept out of the résumé', () => {
+  const journal = read('journal/index.html');
+  const entries = [...journal.matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id);
+  assert.deepEqual(entries, ['training', 'work', 'reading', 'routine', 'workart', 'travel', 'leadership']);
+  for (const id of entries) assert.ok(journal.includes('href="#' + id + '"'), id);
+  for (const id of ['training', 'reading', 'travel']) {
+    assert.ok(section('beyond').includes('href="./journal/index.html#' + id + '"'), id);
+  }
+  assert.match(section('contact'), /journal\/index\.html#leadership/);
+  for (const page of [journal, section('beyond'), section('contact')]) {
+    assert.ok(page.includes('href="https://www.instagram.com/djangelico/"'));
+    assert.doesNotMatch(page, /<iframe|<script[^>]+src="https?:/);
+  }
+  assert.match(journal, /calisthenics.*without a gym/);
+  assert.doesNotMatch(journal, /\bcurious\b/i);
+  assert.doesNotMatch(read('Jovin-Angelico-Resume.txt'), /calisthenics|instagram|personal journal/i);
 });
 
 test('each highlighted outcome has its own story and index entry', () => {

@@ -137,11 +137,68 @@ test('all slide links keep the URL, section count, chart captions and index in s
     }
   }
   await page.goBack();
-  await page.waitForSelector('#experience.active');
-  assert.equal(page.url(), site + '#experience');
+  await page.waitForSelector('#beyond.active');
+  assert.equal(page.url(), site + '#beyond');
   await page.goForward();
   await page.waitForSelector('#contact.active');
   assert.equal(page.url(), site + '#contact');
+});
+
+async function aligned(page, id, edge = 'top') {
+  await page.waitForFunction(({ id, edge }) => {
+    const active = document.querySelector('.slide.active');
+    if (!active || active.id !== id) return false;
+    const top = document.querySelector('.masthead').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('.controls').getBoundingClientRect().top;
+    const box = active.getBoundingClientRect();
+    const offset = edge === 'top' ? box.top - top : box.bottom - bottom;
+    return Math.abs(offset) <= 2 && box.top <= top + 2 && box.bottom >= bottom - 2;
+  }, { id, edge });
+}
+
+test('a wheel step, a large scroll and trackpad momentum each turn a single slide', async t => {
+  const page = await visit(t, { reducedMotion: 'no-preference' });
+  await page.waitForSelector('html.ready');
+  const originalHistory = await page.evaluate(() => history.length);
+  await page.mouse.move(325, 364);
+  await page.mouse.wheel(0, 100);
+  await aligned(page, 'ci');
+  // A quiet interval distinguishes a new gesture from the previous flick.
+  await page.waitForTimeout(230);
+  await page.mouse.wheel(0, 2500);
+  await aligned(page, 'database');
+  await page.waitForTimeout(230);
+  for (const amount of [2, 8, 18, 66, 132, 88, 54, 23, 6, 1]) {
+    await page.mouse.wheel(0, -amount);
+  }
+  await aligned(page, 'ci');
+  await page.waitForTimeout(230);
+  assert.equal(await page.locator('.slide.active').getAttribute('id'), 'ci');
+  assert.equal(await page.evaluate(() => history.length), originalHistory);
+  await page.click('.open-index');
+  await page.hover('dialog nav a:first-child');
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => document.querySelector('dialog').scrollTop > 0);
+  await page.keyboard.press('Escape');
+  await aligned(page, 'ci');
+});
+
+test('tall slides expose their last line before advancing and on the way back', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 } }, '#ci');
+  await aligned(page, 'ci');
+  await page.mouse.move(155, 265);
+  await page.mouse.wheel(0, 1500);
+  await aligned(page, 'ci', 'bottom');
+  await page.waitForTimeout(230);
+  await page.mouse.wheel(0, 100);
+  await aligned(page, 'database');
+  await page.waitForTimeout(230);
+  await page.mouse.wheel(0, -100);
+  await aligned(page, 'ci', 'bottom');
+  const untouched = await page.evaluate(() => [
+    { deltaY: 100, ctrlKey: true }, { deltaY: 20, deltaX: 100 }, { deltaY: -100, shiftKey: true },
+  ].every(options => window.dispatchEvent(new WheelEvent('wheel', { cancelable: true, ...options }))));
+  assert.ok(untouched);
 });
 
 test('printing exposes the same single-column reading order as the text download', async t => {
@@ -152,6 +209,7 @@ test('printing exposes the same single-column reading order as the text download
   const plain = await readFile('build/Jovin-Angelico-Resume.txt', 'utf8');
   assert.equal(normalize(await page.locator('body').innerText()), normalize(plain));
   assert.ok(await page.locator('address').isVisible());
+  assert.equal(await page.locator('#overview').evaluate(el => getComputedStyle(el).position), 'static');
   assert.equal(await page.locator('.controls').isVisible(), false);
 });
 
@@ -280,6 +338,36 @@ test('disabled JavaScript leaves content, links and a static illustration', { ti
   await page.waitForSelector('.retry-steps');
   await page.click('.lint-examples summary');
   assert.ok(await page.locator('.lint-examples details[open] p').isVisible());
+  await page.goto(site + 'journal/');
+  assert.equal(await page.locator('.entries section:visible').count(), 7);
+  await page.check('.mark-study input');
+  assert.ok(await page.locator('.mark-study input').isChecked());
+});
+
+test('the journal supports direct links, keyboard controls and a return to the right slide', async t => {
+  const page = await visit(t, { colorScheme: 'light', viewport: { width: 390, height: 844 } }, '#beyond');
+  await aligned(page, 'beyond');
+  await page.click('.theme');
+  await page.click('.journal-gallery a[href$="#travel"]');
+  await page.waitForSelector('#travel:target');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
+  await page.locator('.travel-photo img').evaluate(img => img.decode());
+  await page.click('.contents a[href="#workart"]');
+  await page.waitForSelector('.contents [href="#workart"][aria-current]');
+  const opacity = () => page.locator('.drawing').evaluate(el => getComputedStyle(el, '::after').opacity);
+  assert.equal(await opacity(), '0');
+  await page.focus('.mark-study input');
+  await page.keyboard.press('Space');
+  assert.equal(await opacity(), '1');
+  await page.click('.reader-head .back');
+  await aligned(page, 'beyond');
+  await page.click('.next');
+  await aligned(page, 'contact');
+  await page.click('.contact-copy p a');
+  await page.waitForSelector('#leadership:target');
+  await page.click('.reader-head .header-contact');
+  await aligned(page, 'contact');
 });
 
 test('the live TV illustration responds to clicks and keyboard input at the original AI anchor', async t => {
@@ -352,17 +440,19 @@ test('the retry story explains each guardrail with keyboard-accessible examples'
   }
 });
 
+const readingLinks = '.case-link, .essays a, .beyond-copy .button';
+
 test('every article and its illustrations fit desktop, tablet and phone widths', async t => {
   const page = await visit(t);
-  const articles = await page.locator('.case-link, .essays a').evaluateAll(links => links.map(el => el.href));
-  assert.equal(new Set(articles).size, 8);
+  const articles = await page.locator(readingLinks).evaluateAll(links => links.map(el => el.href));
+  assert.equal(new Set(articles).size, 9);
   for (const url of articles) {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
       await page.setViewportSize({ width, height });
       const issues = await page.evaluate(() => {
-        const check = 'body, .reader-head, .headline, .illustration, .illustration-number, .milestones, .calculator, .retry-steps, .article-end, .signature-row, section';
+        const check = 'body, .reader-head, .headline, .illustration, .illustration-number, .milestones, .calculator, .retry-steps, .article-end, .signature-row, section, .journal-cover, .journal-end, .entries, .contents';
         const overflow = [...document.querySelectorAll(check)]
           .filter(el => el.scrollWidth > el.clientWidth + 1)
           .map(el => el.className || el.id || el.tagName);
@@ -447,7 +537,7 @@ for (const colorScheme of ['light', 'dark']) {
     assert.deepEqual(await check(), []);
     await page.click('.menu');
     assert.deepEqual(await check(), []);
-    const articles = await page.locator('.case-link, .essays a').evaluateAll(links => links.map(el => el.href));
+    const articles = await page.locator(readingLinks).evaluateAll(links => links.map(el => el.href));
     for (const url of articles) {
       await page.goto(url);
       await page.evaluate(() => document.fonts.ready);

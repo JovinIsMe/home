@@ -1,0 +1,120 @@
+/* The journal shares its masthead, index and reading progress with the essays. */
+.journal-cover, .journal-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 80px);
+  padding-block: clamp(40px, 6vw, 90px);
+  border-bottom: 1px solid var(--text);
+}
+.journal-cover h1, .journal-end h2 {
+  font-size: min(7.8vw, 120px);
+  line-height: .9;
+  margin: .31em 0 0 -.045em;
+  letter-spacing: -.056em;
+}
+.lead { font-size: clamp(21px, 2vw, 33px); font-weight: 600; line-height: 1.18; text-wrap: pretty; }
+.lead + p, .entry-copy, .journal-end p {
+  font-size: clamp(17px, 1.4vw, 22px);
+  line-height: 1.56;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.lead + p { color: var(--secondary); margin-top: .85em; }
+.journal-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 18%) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 100px);
+  padding-block: clamp(40px, 5vw, 80px);
+}
+.contents a { display: flex; align-items: baseline; gap: .88em; }
+.contents a span { font: 500 .73em var(--mono); letter-spacing: .03em; }
+.entries { min-width: 0; }
+.entries section + section {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(38px, 5vw, 80px);
+  padding-top: clamp(38px, 5vw, 80px);
+}
+.entries h2 {
+  margin: .4em 0 .6em -.04em;
+  max-width: 22ch;
+  font-size: clamp(37px, 4.4vw, 74px);
+  letter-spacing: -.05em;
+  line-height: 1;
+  text-transform: none;
+  text-wrap: balance;
+}
+.entry-copy { max-width: 67ch; }
+.entry-copy p + p { margin-top: 1.07em; }
+.entry-copy a { font-weight: 600; text-decoration: underline; text-underline-offset: .19em; }
+.entry-copy a:hover { background: var(--lemon); color: var(--ink); }
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 3vw, 50px);
+}
+.print, .travel-photo img { display: block; width: 100%; height: auto; }
+#reading .print { order: 1; }
+#reading .spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr); }
+.drawing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: var(--lemon);
+  position: relative;
+}
+.drawing img { width: 50%; height: auto; }
+.drawing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, #10110e55 1px, transparent 1px),
+    linear-gradient(#10110e55 1px, transparent 1px);
+  background-size: calc(100% / 24) calc(100% / 16);
+  background-position: center;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.mark-study:has(:checked) .drawing::after { opacity: 1; }
+.mark-study label { display: inline-flex; align-items: center; gap: .7em; cursor: pointer; min-height: 44px; }
+.mark-study input { accent-color: var(--action); width: 1.2em; height: 1.2em; margin: 0; }
+.travel-photo figcaption, .mark-study label { font-size: clamp(15px, 1.1vw, 18px); color: var(--secondary); }
+.travel-photo figcaption { margin: .75em 0 2em; }
+blockquote { margin: 1.3em 0 0; font-size: clamp(27px, 3vw, 48px); text-wrap: balance; }
+.journal-end { grid-template-columns: 1fr 1fr; align-items: center; border-top: 1px solid var(--text); }
+.journal-end h2 { margin-top: 0; }
+.journal-end .signoff { font-weight: 650; margin: 1em 0 1.5em; }
+.signoff span { color: var(--secondary); padding-inline: .2em; }
+
+@media (max-width: 1100px) {
+  .journal-layout { gap: 4vw; }
+  .spread, #reading .spread { grid-template-columns: 1fr; }
+  #reading .print { order: 0; }
+  .mark-study { max-width: 540px; }
+}
+@media (max-height: 640px) {
+  .contents { position: static; }
+}
+@media (max-width: 760px) {
+  .journal-cover, .journal-end { grid-template-columns: 1fr; padding-block: 32px; }
+  .journal-cover h1, .journal-end h2 { font-size: 12.7vw; }
+  .journal-layout { display: block; padding-block: 32px; }
+  .contents { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .contents .mono { grid-column: 1 / -1; }
+  .contents a { gap: .55em; }
+  .entries h2 { font-size: clamp(34px, 8.5vw, 51px); }
+  .travel-photo figcaption { margin-bottom: 1.25em; }
+  .journal-end .signoff { font-size: 16px; }
+}
+@media print {
+  .journal-cover, .journal-layout, .journal-end, .spread, #reading .spread { display: block; padding: 0; }
+  .journal-cover { padding-bottom: 14pt; margin-bottom: 18pt; }
+  .journal-cover h1, .journal-end h2 { font-size: 32pt; margin-bottom: 14pt; }
+  .entry-copy, .journal-end p, .lead + p { font-size: 11pt; max-width: none; }
+  .entries h2, blockquote { font-size: 18pt; break-after: avoid; }
+  .entries section + section { padding-top: 18pt; margin-top: 18pt; }
+  .journal-end { margin-top: 20pt; padding-top: 10pt; }
+  .journal-end .actions, .mark-study figcaption { display: none; }
+  .drawing, .print, .travel-photo { max-width: 52%; margin-bottom: 12pt; break-inside: avoid; }
+}
