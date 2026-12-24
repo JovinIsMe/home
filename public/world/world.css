@@ -368,6 +368,13 @@ body.world { min-height: 100dvh; }
 #places-list .icon { width: .62em; height: .62em; margin-left: .5em; }
 #places-list ul { margin: 2px 0 6px; columns: 2 300px; gap: 40px; }
 #places-list ul a { font-size: 16px; font-weight: 450; }
+.about { margin-top: clamp(40px, 6vw, 72px); max-width: 68ch; font-size: 17px; line-height: 1.5; }
+.places .about h2 { font-size: clamp(26px, 3vw, 38px); }
+.about h3 { font-size: 20px; margin: 1.6em 0 .4em; }
+.about p { margin: 0; }
+.places .about ul { margin: 0; }
+.about li { padding-block: 4px; }
+.about .rights { margin-top: 2em; font-size: 15px; color: var(--secondary); }
 .touring .places { position: fixed; inset: var(--bar) 0 0; z-index: 6; max-width: none; background: var(--surface); overflow-y: auto; padding-inline: max(clamp(20px, 4vw, 56px), (100vw - 1100px) / 2); }
 
 /* Small screens, upright or sideways: the map becomes a drawer, cards shrink. */

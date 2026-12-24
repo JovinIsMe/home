@@ -220,6 +220,12 @@ The cards use `day.webp` and `night.webp`, the same view of the tour in each the
 
 The cover has to fit one screen on common phones and laptops. The browser tests measure this at many sizes, so check them after any change to `.hero`.
 
+## Search engines and AI answers
+
+Many crawlers never run scripts, and the islands are a canvas, so `index.html` also describes the tour in plain words under **About the World Tour**. Visitors find it at the end of the **List** panel, or on the page itself without JavaScript. The structured data in the page's head repeats the main facts, along with the copyright. Update both when an island or a mini game is added. A test checks that they are all named.
+
+Only a site's root `robots.txt` counts, and this site has none of its own there, so search engines learn about the sitemap from Google Search Console and Bing Webmaster Tools.
+
 ## Testing
 
 ```sh

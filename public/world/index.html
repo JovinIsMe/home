@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f7f7f0">
-  <title>World Tour — Explore Jovin Angelico’s portfolio on foot</title>
-  <meta name="description" content="Walk through Jovin Angelico’s portfolio as a small paper world. Floating islands, dozens of glowing orbs, four mini games, a roller coaster, a hot-air balloon and a few secrets.">
+  <title>World Tour — Jovin Angelico’s interactive portfolio</title>
+  <meta name="description" content="Explore Jovin Angelico’s portfolio as a small paper world. Walk nine floating islands, ride a coaster, play mini games, fly a balloon and ski in your browser.">
   <meta name="author" content="Jovin Angelico">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://jovinisme.github.io/home/world/">
@@ -49,6 +49,36 @@
   <script defer src="./arcade.js"></script>
   <script defer src="./book.js"></script>
   <script defer src="./tour.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "World Tour — Jovin Angelico’s interactive portfolio",
+      "url": "https://jovinisme.github.io/home/world/",
+      "description": "Explore Jovin Angelico’s portfolio as a small paper world. Walk nine floating islands, ride a coaster, play mini games, fly a balloon and ski in your browser.",
+      "inLanguage": "en",
+      "isPartOf": { "@type": "WebSite", "name": "Jovin Angelico", "url": "https://jovinisme.github.io/home/" },
+      "mainEntity": {
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "World Tour",
+        "url": "https://jovinisme.github.io/home/world/",
+        "description": "An interactive portfolio in the form of a small isometric world, with rides, mini games and hidden gems.",
+        "image": "https://jovinisme.github.io/home/previews/world.jpg",
+        "genre": ["Exploration", "Interactive portfolio"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "gamePlatform": "Web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "isAccessibleForFree": true,
+        "author": { "@type": "Person", "name": "Jovin Angelico", "url": "https://jovinisme.github.io/home/" },
+        "copyrightHolder": { "@type": "Person", "name": "Jovin Angelico" },
+        "copyrightYear": 2026,
+        "copyrightNotice": "Copyright (c) 2026 Jovin Angelico. All rights reserved.",
+        "license": "https://jovinisme.github.io/home/world/LICENSE"
+      }
+    }
+  </script>
 </head>
 <body class="world">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -128,6 +158,27 @@
         <li><a href="../journal/index.html">Journal</a></li>
         <li><a href="../index.html#contact">Get in touch</a></li>
       </ul>
+      <div class="about">
+        <h2>About the World Tour</h2>
+        <p>The World Tour is an interactive version of Jovin Angelico’s portfolio. It is a small world of nine floating paper islands, one for each part of the site, to explore on a computer or a phone. It runs in the browser and is free, with nothing to install and no account.</p>
+        <h3>The islands</h3>
+        <ul>
+          <li><strong>Origin Plaza</strong> is the overview, with the portfolio’s turning knot above a fountain.</li>
+          <li><strong>Pipeline Park</strong> tells the engineering results, from faster CI to lower cloud costs, around a roller coaster.</li>
+          <li><strong>Signal Spire</strong> covers applied AI for live TV, with a television that finds its own logo.</li>
+          <li><strong>Blueprint Yard</strong> keeps three case studies under a tower crane.</li>
+          <li><strong>Principle Grove</strong> shows how Jovin works, among a treehouse, a waterfall and a windmill.</li>
+          <li><strong>Inkwell Library</strong> holds the essays, in a tower of books.</li>
+          <li><strong>Switchback Mountain</strong> climbs through work experience by cog train.</li>
+          <li><strong>Campfire Cove</strong> is the personal journal, beside a lake.</li>
+          <li><strong>Airmail Harbour</strong> has ways to get in touch, and a hot-air balloon.</li>
+        </ul>
+        <h3>Things to do</h3>
+        <p>Ride the coaster and keep the photo. Steer the balloon, skydive onto Powder Peak, then ski or snowboard down. Play four mini games, Bug Bash, Stack It, Gone Fishing and Night Flight. Seven hidden gems are out there too, and one only comes out in dark mode.</p>
+        <h3>How it was made</h3>
+        <p>The islands, characters and sounds are all drawn and played by plain JavaScript on an HTML canvas, without a game engine or a library. It works with a keyboard, a mouse or touch, and holds still for anyone who prefers less motion. Progress and photos stay in the visitor’s browser.</p>
+        <p class="rights">© 2026 Jovin Angelico. All rights reserved.</p>
+      </div>
     </section>
   </main>
   <dialog class="pass-card" id="welcome" aria-labelledby="welcome-title"><h2 id="welcome-title" tabindex="-1">Welcome, explorer.</h2></dialog>

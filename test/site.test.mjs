@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import tour from '../public/world/manifest.js';
 
 const publicRoot = new URL('../public/', import.meta.url);
 const read = name => readFileSync(new URL(name, publicRoot), 'utf8');
@@ -138,6 +139,15 @@ test('the World Tour is shareable and works from local files', () => {
   const page = read(world);
   assert.ok(page.includes('rel="canonical" href="' + canonical(world) + '"'));
   assert.ok(page.includes('property="og:url" content="' + canonical(world) + '"'));
+  // Many crawlers never run scripts, so the page describes itself in plain HTML too.
+  const schema = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.ok(page.includes('<title>' + schema.name + '</title>'));
+  assert.ok(page.includes('name="description" content="' + schema.description + '"'));
+  assert.equal(schema.url, canonical(world));
+  assert.equal(schema.mainEntity.author.name, 'Jovin Angelico');
+  assert.ok(files.has('world/LICENSE') && schema.mainEntity.license === canonical(world) + 'LICENSE');
+  const about = page.split('<div class="about">')[1].split('</section>')[0];
+  for (const { name } of [...tour.spots, ...tour.games]) assert.ok(about.includes(name), name);
   const scripts = [...page.matchAll(/<script defer src="\.\/([\w-]+\.js)"/g)].map(([, name]) => 'world/' + name);
   assert.deepEqual([...scripts].sort(), [...files].filter(file => /^world\/.*\.js$/.test(file)).sort());
   assert.doesNotMatch(page, /(?:src|href)="(?:\/|https?:(?!\/\/jovinisme))/);
