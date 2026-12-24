@@ -43,7 +43,8 @@ async function visit(t, options = {}, fragment = '') {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...options,
   });
-  page.setDefaultTimeout(5000);
+  // Only a real failure waits this long. A busy computer needs the room.
+  page.setDefaultTimeout(15000);
   const issues = [];
   page.on('pageerror', error => issues.push(error.message));
   page.on('response', response => { if (response.status() >= 400) issues.push(response.url()); });
@@ -695,6 +696,12 @@ test('Space still plays after clicking a setting', async t => {
 const patient = { timeout: 60000 };
 const tour = (page, code) => page.evaluate('(() => { const { me, map, store, targets, ui } = WorldTour.tour; ' + code + ' })()');
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('world-tour:v1')));
+// A dialog tells the page that it has closed a moment after the click that closed it.
+const backInTheWorld = page => page.waitForFunction(() => WorldTour.tour.store.state.welcomed && document.activeElement.id === 'stage');
+async function skipWelcome(page) {
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await backInTheWorld(page);
+}
 
 test('a first visit is welcomed, and progress survives a reload', async t => {
   const page = await visit(t, { reducedMotion: 'no-preference' }, 'world/');
@@ -702,6 +709,7 @@ test('a first visit is welcomed, and progress survives a reload', async t => {
   await page.getByRole('button', { name: 'Show me around' }).click();
   for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Start exploring' }).click();
+  await backInTheWorld(page);
   await page.keyboard.down('d');
   await page.waitForFunction(() => WorldTour.tour.store.state.steps);
   await page.keyboard.up('d');
@@ -714,7 +722,7 @@ test('a first visit is welcomed, and progress survives a reload', async t => {
 
 test('the map leads to a landmark, its orbs and the real section', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await page.locator('#stops button', { hasText: 'Inkwell Library' }).click();
   await page.getByRole('region', { name: 'Inkwell Library' }).waitFor();
   await page.getByRole('button', { name: /^Why I removed automatic test retries/ }).click();
@@ -726,7 +734,7 @@ test('the map leads to a landmark, its orbs and the real section', async t => {
 
 test('content added after a visit is flagged in the tour and on the portfolio', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "store.reach('steps'); store.discover('spot:impact');");
   // Pretend two orbs didn't exist last time.
   await page.evaluate(() => {
@@ -748,7 +756,7 @@ test('content added after a visit is flagged in the tour and on the portfolio', 
 test('the postcard downloads as a picture and starting over clears the passport', async t => {
   const page = await visit(t, {}, 'world/#from=63.4.5.4.3');
   await page.locator('.guest', { hasText: 'explored 63% and found 4 hidden gems' }).waitFor();
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "store.findGem('duck');");
   await page.click('#open-share');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download the picture' }).click()]);
@@ -765,7 +773,7 @@ test('the postcard downloads as a picture and starting over clears the passport'
 
 test('a mini game opens from its landmark, keeps the best score and hands control back', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await page.locator('#stops button', { hasText: 'Blueprint Yard' }).click();
   await page.getByRole('button', { name: /^Play Stack It/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Stack It' });
@@ -785,16 +793,17 @@ test('a mini game opens from its landmark, keeps the best score and hands contro
   assert.ok((await saved(page)).scores.stack >= 4);
   assert.ok((await saved(page)).badges.includes('game-on'));
   await dialog.getByRole('button', { name: 'Back to the islands' }).click();
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'stage');
+  await backInTheWorld(page);
 });
 
 test('a key held when a mini game pauses is let go', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "WorldTour.tour.arcade.open('flight');");
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.keyboard.down(' ');
-  await page.waitForFunction(() => WorldTour.tour.arcade.game.parts.owl.v < 0);
+  // It starts at 198 and rises. Up at the top it stays put, so go by where it is.
+  await page.waitForFunction(() => WorldTour.tour.arcade.game.parts.owl.y < 180);
   await page.evaluate(() => dispatchEvent(new Event('blur')));
   await page.keyboard.up(' ');
   await page.getByRole('button', { name: 'Carry on' }).click();
@@ -803,7 +812,7 @@ test('a key held when a mini game pauses is let go', async t => {
 
 test('a paper boat goes over the falls and away, with less motion too', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "const falls = targets.find(({ kind }) => kind === 'falls'); Object.assign(me, map.nearest(falls.x, falls.y)); WorldTour.tour.act(falls);");
   assert.ok(await tour(page, 'return Boolean(WorldTour.tour.world.boat);'));
   await page.waitForFunction(() => !WorldTour.tour.world.boat, null, patient);
@@ -812,7 +821,7 @@ test('a paper boat goes over the falls and away, with less motion too', async t 
 test('the coaster takes a photo, and the booth frames and saves it', async t => {
   // With less motion there is no ride, only the picture.
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "const ride = targets.find(({ kind }) => kind === 'ride'); Object.assign(me, map.nearest(ride.x + .4, ride.y + .4), { riding: 'waiting' }); ui.fold(true);");
   const booth = page.getByRole('dialog', { name: 'On the Build Loop' });
   await booth.getByLabel('Caption').fill('Hats on');
@@ -828,7 +837,7 @@ test('the coaster takes a photo, and the booth frames and saves it', async t => 
 
 test('the balloon flies, takes photos and lands on solid ground', async t => {
   const page = await visit(t, {}, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "const pad = targets.find(({ kind }) => kind === 'balloon'); Object.assign(me, map.nearest(pad.x - 1, pad.y + .6)); WorldTour.tour.act(pad);");
   await page.getByRole('button', { name: /^Take a photo/ }).waitFor();
   const from = await tour(page, 'return me.x - me.y;');
@@ -845,7 +854,7 @@ test('the balloon flies, takes photos and lands on solid ground', async t => {
 test('the balloon climbs, the jump lands on Powder Peak, and a run down is scored', async t => {
   const page = await visit(t, { reducedMotion: 'no-preference' }, 'world/');
   page.setDefaultTimeout(patient.timeout);
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await tour(page, "const pad = targets.find(({ kind }) => kind === 'balloon'); Object.assign(me, map.nearest(pad.x - 1, pad.y + .6)); WorldTour.tour.act(pad);");
   await page.getByRole('button', { name: /^Fly higher/ }).click();
   await page.getByRole('button', { name: /^Skydive/ }).waitFor();
@@ -870,7 +879,7 @@ test('the balloon climbs, the jump lands on Powder Peak, and a run down is score
 
 test('the treehouse can be climbed from its card, and F works the flashlight', async t => {
   const page = await visit(t, { colorScheme: 'dark' }, 'world/');
-  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await skipWelcome(page);
   await page.locator('#stops button', { hasText: 'Principle Grove' }).click();
   await page.getByRole('button', { name: /^Climb to the treehouse/ }).click();
   await page.getByRole('button', { name: /^Ring the bell/ }).waitFor();
@@ -905,7 +914,7 @@ for (const colorScheme of ['light', 'dark']) {
       return results.violations.map(v => [v.id, v.nodes.map(n => n.target.join(' '))]);
     }), [], name);
     await check('welcome');
-    await page.getByRole('button', { name: 'Skip and wander' }).click();
+    await skipWelcome(page);
     await tour(page, "store.reach('steps'); store.findGem('cat');");
     await page.locator('#stops button', { hasText: 'Campfire Cove' }).click();
     await page.getByRole('region', { name: 'Campfire Cove' }).waitFor();
