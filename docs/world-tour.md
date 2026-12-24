@@ -182,6 +182,8 @@ Seven, in `locals.wonders`. How each is found is in `stir()` and `touch()` in `t
 | Gone Fishing | Campfire Cove | 50 points |
 | Night Flight | Inkwell Library | 50 points |
 
+The cabinet in Campfire Cove is different: E leaves the tour for Wait for Me!, which is a page of its own.
+
 ### Welcome, passport and postcard
 
 The first visit opens a boarding pass and a six-page guide (`book.js`). Until it closes, the camera shows the whole world. The passport shows progress, badges, stars and gem hints, and has **Start over**, which clears everything and brings the welcome back.

@@ -258,6 +258,7 @@
     { island: 'summit', prop: 'board', kind: 'gear', gear: 'board', z: 1, size: 44, reach: 1.25, prompt: 'Snowboard down' },
     { island: 'principles', prop: 'ladder', kind: 'tree', z: 1, size: 50, reach: 1.15, prompt: 'Climb to the treehouse' },
     { island: 'principles', prop: 'falls', kind: 'falls', z: .4, size: 40, reach: 1.15, prompt: 'Launch a paper boat' },
+    { island: 'journal', prop: 'arcade', kind: 'page', href: '../wait-for-me/index.html', z: .9, size: 46, reach: 1.45, prompt: 'Play Wait for Me!' },
     { island: 'lookout', prop: 'telescope', kind: 'telescope', z: 1, size: 40, reach: 1.5, prompt: 'Look around' },
   ].filter(({ island }) => map.island(island)).map(({ island, prop, ...rest }) => {
     const { x, y, layout } = map.island(island);
@@ -850,6 +851,7 @@
     if (target.kind === 'orb') visitOrb(target, false);
     if (target.kind === 'gem') touch(target);
     if (target.kind === 'sign') location.href = target.spot.href;
+    if (target.kind === 'page') location.href = target.href;
     if (target.kind === 'ride') me.riding = me.riding ? null : 'waiting';
     if (target.kind === 'balloon') lift();
     if (target.kind === 'gear') strapOn(target.gear);
@@ -1241,7 +1243,7 @@
     const text = me.riding ? 'Next train soon…' : nearby.gem ? '?' : nearby.kind === 'telescope' && looking ? 'Stop looking' : nearby.prompt;
     const target = me.riding ? null : nearby;
     if (target && speaking?.target === target) return;
-    let [x, y] = target ? toScreen(target.x, target.y, target.alt + target.z + (target.kind === 'game' ? 1.75 : 1.15)) : toScreen(me.x, me.y, me.level + 2.1);
+    let [x, y] = target ? toScreen(target.x, target.y, target.alt + target.z + (target.kind === 'game' || target.kind === 'page' ? 1.75 : 1.15)) : toScreen(me.x, me.y, me.level + 2.1);
     const touch = coarse.matches;
     const tall = touch ? 38 : 28;
     ctx.save();

@@ -720,6 +720,15 @@ test('a first visit is welcomed, and progress survives a reload', async t => {
   assert.ok((await saved(page)).seen.includes('spot:overview'));
 });
 
+test('E at the arcade cabinet opens Wait for Me!', async t => {
+  const page = await visit(t, {}, 'world/');
+  await skipWelcome(page);
+  await tour(page, "const { x, y } = targets.find(({ kind }) => kind === 'page'); Object.assign(me, map.nearest(x + 3, y)); WorldTour.tour.walkTo(map.nearest(x + 1, y));");
+  await page.waitForFunction(() => !WorldTour.tour.me.path);
+  await page.keyboard.press('e');
+  await page.waitForURL(site + 'wait-for-me/index.html');
+});
+
 test('the map leads to a landmark, its orbs and the real section', async t => {
   const page = await visit(t, {}, 'world/');
   await skipWelcome(page);
