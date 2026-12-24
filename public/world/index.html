@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>World Tour — Explore Jovin Angelico’s portfolio on foot</title>
+  <meta name="description" content="Walk through Jovin Angelico’s portfolio as a small paper world. Floating islands, dozens of glowing orbs, four mini games, a roller coaster, a hot-air balloon and a few secrets.">
+  <meta name="author" content="Jovin Angelico">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://jovinisme.github.io/home/world/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jovinisme.github.io/home/world/">
+  <meta property="og:title" content="World Tour — A portfolio you can walk around">
+  <meta property="og:description" content="Floating islands, mini games, a balloon to fly, and a kraken who takes two sugars. Come and explore.">
+  <meta property="og:image" content="https://jovinisme.github.io/home/previews/world.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Floating paper islands at different heights, joined by bridges that are all different, with a roller coaster, a hot-air balloon, a ski slope and a small explorer in a hat">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./world.css">
+  <script defer src="./manifest.js"></script>
+  <script defer src="./progress.js"></script>
+  <script defer src="./map.js"></script>
+  <script defer src="./iso.js"></script>
+  <script defer src="./scenery.js"></script>
+  <script defer src="./bridges.js"></script>
+  <script defer src="./moods.js"></script>
+  <script defer src="./actors.js"></script>
+  <script defer src="./landmarks.js"></script>
+  <script defer src="./islands.js"></script>
+  <script defer src="./peak.js"></script>
+  <script defer src="./locals.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./ui.js"></script>
+  <script defer src="./share.js"></script>
+  <script defer src="./balloon.js"></script>
+  <script defer src="./photos.js"></script>
+  <script defer src="./skydive.js"></script>
+  <script defer src="./slope.js"></script>
+  <script defer src="./torch.js"></script>
+  <script defer src="./games.js"></script>
+  <script defer src="./arcade.js"></script>
+  <script defer src="./book.js"></script>
+  <script defer src="./tour.js"></script>
+</head>
+<body class="world">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13.3A9 9 0 0 1 10.7 3 9.1 9.1 0 1 0 21 13.3Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+    <symbol id="list-icon" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h2m-2 7h2m-2 7h2"/></symbol>
+    <symbol id="passport-icon" viewBox="0 0 24 24"><path d="M4 2h16v20H4zM8 18h8"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M12 6c-2 2.500-2 5.500 0 8 2-2.500 2-5.500 0-8"/></symbol>
+    <symbol id="share-icon" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M4 12v9h16v-9"/></symbol>
+    <symbol id="torch-icon" viewBox="0 0 24 24"><path d="M7 3h10v4l-2.5 3.5V21h-5V10.5L7 7zM7 7h10M12 13v3"/></symbol>
+    <symbol id="sound-off" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm12-1c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+  </svg>
+  <a href="#places" class="skip" id="skip">Skip to the list of places</a>
+  <header class="world-head">
+    <a class="back text-link" href="../index.html"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg><span>Portfolio</span></a>
+    <h1>World Tour</h1>
+    <div class="world-tools">
+      <button type="button" class="tool" id="open-places" aria-expanded="false" aria-controls="places" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#list-icon"/></svg><span>List</span>
+      </button>
+      <button type="button" class="tool" id="open-share" aria-haspopup="dialog" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#share-icon"/></svg><span>Share</span>
+      </button>
+      <button type="button" class="tool passport-tool" id="open-passport" aria-haspopup="dialog" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#passport-icon"/></svg><b id="percent">0%</b>
+      </button>
+      <button type="button" class="icon-button" id="sound" aria-pressed="false" aria-label="Sound" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#sound-off"/></svg>
+      </button>
+      <button type="button" class="theme icon-button" hidden aria-label="Switch to dark mode">
+        <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="stage" id="stage" role="application" tabindex="0" aria-label="A world you can walk around" aria-describedby="how" hidden>
+      <canvas id="world"></canvas>
+      <p id="how" class="unseen">Move with the arrow keys or W, A, S and D. Press E to interact, and F for the flashlight. Use the map to travel straight to a landmark, or open the list for plain links.</p>
+      <section class="atlas" id="atlas" aria-label="Map">
+        <div class="atlas-head">
+          <h2 class="mono">Map</h2>
+          <button type="button" id="fold" class="mono" aria-expanded="true" aria-controls="atlas-body">Hide</button>
+        </div>
+        <div id="atlas-body">
+          <div class="chart" id="chart"></div>
+          <ol class="stops" id="stops"></ol>
+          <p class="secrets mono" id="secrets"></p>
+        </div>
+      </section>
+      <button type="button" class="torch icon-button" id="torch" aria-pressed="false" aria-label="Flashlight" title="Flashlight (F)" hidden><svg class="icon" aria-hidden="true"><use href="#torch-icon"/></svg></button>
+      <section class="card" id="card" aria-label="Landmark" hidden></section>
+      <section class="note" id="note" aria-label="Orb" hidden></section>
+      <p class="speech" id="speech" hidden></p>
+      <div class="finder" id="finder" role="group" aria-label="Camera" hidden></div>
+      <div class="toasts" id="toasts"></div>
+      <p class="keys mono" id="keys"></p>
+      <p class="unseen" id="announce" role="status"></p>
+    </div>
+    <section class="places" id="places" aria-labelledby="places-title">
+      <div class="places-head">
+        <h2 id="places-title" tabindex="-1">Every stop on the tour</h2>
+        <button type="button" class="icon-button" id="close-places" aria-label="Close the list" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <p class="places-intro">The islands are a playful way round the portfolio. These links go straight to the same places.</p>
+      <ul id="places-list">
+        <li><a href="../index.html#overview">Overview</a></li>
+        <li><a href="../index.html#ci">Impact</a></li>
+        <li><a href="../index.html#ads">Applied AI</a></li>
+        <li><a href="../index.html#cases">Case studies</a></li>
+        <li><a href="../index.html#principles">How I work</a></li>
+        <li><a href="../index.html#writing">Writing</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../journal/index.html">Journal</a></li>
+        <li><a href="../index.html#contact">Get in touch</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog class="pass-card" id="welcome" aria-labelledby="welcome-title"><h2 id="welcome-title" tabindex="-1">Welcome, explorer.</h2></dialog>
+  <dialog class="arcade" id="arcade" aria-labelledby="arcade-title"><h2 id="arcade-title">Arcade</h2></dialog>
+  <dialog class="sheet wide" id="photos" aria-labelledby="photos-title"><h2 id="photos-title">Your photos</h2></dialog>
+  <dialog class="sheet" id="passport" aria-labelledby="passport-title"><h2 id="passport-title" tabindex="-1">Explorer’s passport</h2></dialog>
+  <dialog class="sheet wide" id="postcard" aria-labelledby="postcard-title"><h2 id="postcard-title" tabindex="-1">Send a postcard</h2></dialog>
+</body>
+</html>

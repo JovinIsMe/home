@@ -7,8 +7,9 @@ const read = name => readFileSync(new URL(name, publicRoot), 'utf8');
 const files = new Set(readdirSync(publicRoot, { recursive: true }));
 const html = read('index.html');
 const game = 'wait-for-me/index.html';
+const world = 'world/index.html';
 const pages = [...files].filter(file => file.endsWith('.html'));
-const articles = pages.filter(file => file !== 'index.html' && file !== game);
+const articles = pages.filter(file => !['index.html', game, world].includes(file));
 const canonical = file => homepage + file.replace(/index\.html$/, '');
 const manifest = JSON.parse(read('manifest.json'));
 const { homepage } = JSON.parse(read('../package.json'));
@@ -130,6 +131,24 @@ test('the game is reached from Travel, shareable and served from local files', (
   assert.doesNotMatch(page, /(?:src|href)="(?:\/|https?:(?!\/\/jovinisme))/);
   for (const other of pages.filter(file => file !== game)) {
     assert.doesNotMatch(read(other), /<script[^>]+wait-for-me/, other);
+  }
+});
+
+test('the World Tour is shareable and works from local files', () => {
+  const page = read(world);
+  assert.ok(page.includes('rel="canonical" href="' + canonical(world) + '"'));
+  assert.ok(page.includes('property="og:url" content="' + canonical(world) + '"'));
+  const scripts = [...page.matchAll(/<script defer src="\.\/([\w-]+\.js)"/g)].map(([, name]) => 'world/' + name);
+  assert.deepEqual([...scripts].sort(), [...files].filter(file => /^world\/.*\.js$/.test(file)).sort());
+  assert.doesNotMatch(page, /(?:src|href)="(?:\/|https?:(?!\/\/jovinisme))/);
+  // Chat apps skip link pictures that are too heavy.
+  const preview = readFileSync(new URL('previews/world.jpg', publicRoot));
+  assert.equal(preview.readUInt32BE(0) >>> 8, 0xffd8ff);
+  assert.ok(preview.length < 600_000);
+  assert.ok(page.includes('property="og:image" content="' + homepage + 'previews/world.jpg"'));
+  // Without JavaScript there is still a way to every section.
+  for (const id of ['overview', 'ci', 'ads', 'cases', 'principles', 'writing', 'experience', 'contact']) {
+    assert.ok(page.includes('href="../index.html#' + id + '"'), id);
   }
 });
 

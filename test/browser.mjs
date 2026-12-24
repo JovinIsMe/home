@@ -689,3 +689,210 @@ test('Space still plays after clicking a setting', async t => {
   await page.waitForFunction(() => document.querySelector('#time').textContent !== '0.00');
   assert.equal(await page.locator('#sound').getAttribute('aria-pressed'), 'true');
 });
+
+// The world draws every frame, so these tests ask the page rather than wait.
+const tour = (page, code) => page.evaluate('(() => { const { me, map, store, targets, ui } = WorldTour.tour; ' + code + ' })()');
+const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('world-tour:v1')));
+
+test('a first visit is welcomed, and progress survives a reload', async t => {
+  const page = await visit(t, { reducedMotion: 'no-preference' }, 'world/');
+  await page.getByRole('heading', { name: 'Welcome, explorer.' }).waitFor();
+  await page.getByRole('button', { name: 'Show me around' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Start exploring' }).click();
+  await page.keyboard.down('d');
+  await page.waitForFunction(() => WorldTour.tour.store.state.steps);
+  await page.keyboard.up('d');
+  await page.getByRole('region', { name: 'Origin Plaza' }).waitFor();
+  assert.deepEqual((await saved(page)).badges, ['first-steps']);
+  await page.reload();
+  assert.equal(await page.locator('#welcome').isVisible(), false);
+  assert.ok((await saved(page)).seen.includes('spot:overview'));
+});
+
+test('the map leads to a landmark, its orbs and the real section', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await page.locator('#stops button', { hasText: 'Inkwell Library' }).click();
+  await page.getByRole('region', { name: 'Inkwell Library' }).waitFor();
+  await page.getByRole('button', { name: /^Why I removed automatic test retries/ }).click();
+  await page.locator('#note', { hasText: 'which result should you believe?' }).waitFor();
+  assert.ok((await saved(page)).seen.includes('orb:writing/retries'));
+  await page.getByRole('link', { name: 'Open the essays' }).click();
+  await page.waitForURL(site + 'index.html#writing');
+});
+
+test('the postcard downloads as a picture and starting over clears the passport', async t => {
+  const page = await visit(t, {}, 'world/#from=63.4.5.4.3');
+  await page.locator('.guest', { hasText: 'explored 63% and found 4 hidden gems' }).waitFor();
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "store.findGem('duck');");
+  await page.click('#open-share');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download the picture' }).click()]);
+  const picture = await readFile(await download.path());
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 630]);
+  assert.match(await page.getByLabel('Text to share').inputValue(), /world\/#from=\d+\.1\./);
+  await page.keyboard.press('Escape');
+  await page.click('#open-passport');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: /Press again/ }).click();
+  assert.deepEqual((await saved(page)).gems, []);
+  await page.getByRole('heading', { name: 'Welcome, explorer.' }).waitFor();
+});
+
+test('a mini game opens from its landmark, keeps the best score and hands control back', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await page.locator('#stops button', { hasText: 'Blueprint Yard' }).click();
+  await page.getByRole('button', { name: /^Play Stack It/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Stack It' });
+  await dialog.getByRole('button', { name: 'Play', exact: true }).click();
+  // Let go whenever the block is close to the one below.
+  await page.waitForFunction(() => {
+    const { game } = WorldTour.tour.arcade;
+    const { moving, floors } = game.parts;
+    if (moving && Math.abs(moving[moving.axis] - moving.from) < .3) game.press();
+    return floors.length > 4;
+  });
+  await page.evaluate(() => { WorldTour.tour.arcade.game.over = true; });
+  await dialog.getByRole('button', { name: 'Play again' }).waitFor();
+  assert.ok((await saved(page)).scores.stack >= 4);
+  assert.ok((await saved(page)).badges.includes('game-on'));
+  await dialog.getByRole('button', { name: 'Back to the islands' }).click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'stage');
+});
+
+test('a key held when a mini game pauses is let go', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "WorldTour.tour.arcade.open('flight');");
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.keyboard.down(' ');
+  await page.evaluate(() => dispatchEvent(new Event('blur')));
+  await page.keyboard.up(' ');
+  await page.getByRole('button', { name: 'Carry on' }).click();
+  await page.waitForFunction(() => WorldTour.tour.arcade.game.parts.owl.v > 0);
+});
+
+test('a paper boat goes over the falls and away, with less motion too', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "const falls = targets.find(({ kind }) => kind === 'falls'); Object.assign(me, map.nearest(falls.x, falls.y)); WorldTour.tour.act(falls);");
+  assert.ok(await tour(page, 'return Boolean(WorldTour.tour.world.boat);'));
+  await page.waitForFunction(() => !WorldTour.tour.world.boat, null, { timeout: 15000 });
+});
+
+test('the coaster takes a photo, and the booth frames and saves it', async t => {
+  // With less motion there is no ride, only the picture.
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "const ride = targets.find(({ kind }) => kind === 'ride'); Object.assign(me, map.nearest(ride.x + .4, ride.y + .4), { riding: 'waiting' }); ui.fold(true);");
+  const booth = page.getByRole('dialog', { name: 'On the Build Loop' });
+  await booth.getByLabel('Caption').fill('Hats on');
+  await booth.getByRole('button', { name: 'Souvenir' }).click();
+  await booth.getByRole('img', { name: 'Photo: Hats on, Pipeline Park' }).waitFor();
+  const [download] = await Promise.all([page.waitForEvent('download'), booth.getByRole('button', { name: 'Download the picture' }).click()]);
+  assert.equal(download.suggestedFilename(), 'world-tour-coaster.png');
+  const picture = await readFile(await download.path());
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 900]);
+  await page.keyboard.press('Escape');
+  for (const badge of ['cheese', 'loop']) assert.ok((await saved(page)).badges.includes(badge), badge);
+});
+
+test('the balloon flies, takes photos and lands on solid ground', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "const pad = targets.find(({ kind }) => kind === 'balloon'); Object.assign(me, map.nearest(pad.x - 1, pad.y + .6)); WorldTour.tour.act(pad);");
+  await page.getByRole('button', { name: /^Take a photo/ }).waitFor();
+  const from = await tour(page, 'return me.x - me.y;');
+  await page.keyboard.down('a');
+  await page.waitForFunction(before => WorldTour.tour.me.x - WorldTour.tour.me.y < before - 3, from);
+  await page.keyboard.up('a');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('e');
+  await page.getByRole('dialog', { name: 'From the balloon' }).waitFor();
+  assert.ok(await tour(page, 'return !me.riding && map.walkable(me.x, me.y);'));
+  assert.ok((await saved(page)).badges.includes('flyer'));
+});
+
+test('the balloon climbs, the jump lands on Powder Peak, and a run down is scored', async t => {
+  const page = await visit(t, { reducedMotion: 'no-preference' }, 'world/');
+  page.setDefaultTimeout(30000);
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "const pad = targets.find(({ kind }) => kind === 'balloon'); Object.assign(me, map.nearest(pad.x - 1, pad.y + .6)); WorldTour.tour.act(pad);");
+  await page.getByRole('button', { name: /^Fly higher/ }).click();
+  await page.getByRole('button', { name: /^Skydive/ }).waitFor();
+  // Wait until the balloon is over the mountain.
+  await page.waitForFunction(() => {
+    const { me, map } = WorldTour.tour;
+    const { x, y } = map.island('summit');
+    return Math.hypot(me.x - x, me.y - y) < 4;
+  });
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => !WorldTour.tour.me.riding);
+  assert.equal(await tour(page, 'return map.zoneAt(me.x, me.y);'), 'summit');
+  await tour(page, "WorldTour.tour.act(targets.find(({ gear }) => gear === 'ski'));");
+  await page.keyboard.down('s');
+  await page.waitForFunction(() => !WorldTour.tour.me.riding);
+  await page.keyboard.up('s');
+  await page.getByText('Coach Waddle, ski patrol').waitFor();
+  assert.equal(await tour(page, 'return map.zoneAt(me.x, me.y);'), 'lodge');
+  const { badges, scores, skied } = await saved(page);
+  assert.ok(badges.includes('skydiver') && skied && scores.slope > 0);
+});
+
+test('the treehouse can be climbed from its card, and F works the flashlight', async t => {
+  const page = await visit(t, { colorScheme: 'dark' }, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await page.locator('#stops button', { hasText: 'Principle Grove' }).click();
+  await page.getByRole('button', { name: /^Climb to the treehouse/ }).click();
+  await page.getByRole('button', { name: /^Ring the bell/ }).waitFor();
+  assert.ok((await saved(page)).badges.includes('treetop'));
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => !WorldTour.tour.me.riding);
+  assert.ok(await tour(page, 'return map.canReach(me.x, me.y);'));
+  const button = page.getByRole('button', { name: 'Flashlight' });
+  await page.keyboard.press('f');
+  assert.equal(await button.getAttribute('aria-pressed'), 'true');
+  await button.click();
+  assert.equal(await button.getAttribute('aria-pressed'), 'false');
+});
+
+test('the tour falls back to plain links without JavaScript or canvas', async t => {
+  const plain = await visit(t, { javaScriptEnabled: false }, 'world/');
+  assert.equal(await plain.locator('#places-list a').count(), 9);
+  assert.equal(await plain.locator('#stage').isVisible(), false);
+  const page = await visit(t, {}, 'index.html');
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto(site + 'world/');
+  assert.ok(await page.locator('#places-list').isVisible());
+  assert.equal(await page.locator('#stage').isVisible(), false);
+});
+
+for (const colorScheme of ['light', 'dark']) {
+  test('the World Tour is accessible in ' + colorScheme + ' mode', async t => {
+    const page = await visit(t, { colorScheme }, 'world/');
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+    const check = async name => assert.deepEqual(await page.evaluate(async () => {
+      const results = await window.axe.run();
+      return results.violations.map(v => [v.id, v.nodes.map(n => n.target.join(' '))]);
+    }), [], name);
+    await check('welcome');
+    await page.getByRole('button', { name: 'Skip and wander' }).click();
+    await tour(page, "store.reach('steps'); store.findGem('cat');");
+    await page.locator('#stops button', { hasText: 'Campfire Cove' }).click();
+    await page.getByRole('region', { name: 'Campfire Cove' }).waitFor();
+    await check('world');
+    for (const [button, dialog] of [['#open-passport', '#passport'], ['#open-share', '#postcard']]) {
+      await page.click(button);
+      await check(dialog);
+      await page.keyboard.press('Escape');
+    }
+    await page.click('#open-places');
+    await check('list');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await check('phone');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+}
