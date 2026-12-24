@@ -34,6 +34,8 @@
   <script defer src="./deck.js"></script>
   <script defer src="./broadcast.js"></script>
   <script defer src="./knot.js"></script>
+  <script defer src="./world/manifest.js"></script>
+  <script defer src="./world/progress.js"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -104,6 +106,7 @@
         <a href="#writing">Writing</a>
         <a href="#experience">Experience</a>
         <a href="#beyond">Journal</a>
+        <a class="world-link" href="./world/index.html">World Tour<svg class="lap" aria-hidden="true"><rect pathLength="100"/><rect pathLength="100"/></svg></a>
       </nav>
       <div class="head-actions">
         <button type="button" class="theme icon-button" hidden aria-label="Switch to dark mode">
@@ -150,6 +153,12 @@
             </svg>
           </button>
         </div>
+        <a class="world-link world-card" href="./world/index.html">
+          <img class="day" src="./world/day.webp" width="1200" height="800" alt="" loading="lazy">
+          <img class="night" src="./world/night.webp" width="1200" height="800" alt="" loading="lazy">
+          <span class="world-label"><span><strong>World Tour</strong> Explore on foot</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          <svg class="lap" aria-hidden="true"><rect pathLength="100"/><rect pathLength="100"/></svg>
+        </a>
       </div>
 
       <nav aria-label="Selected impact" class="highlights">
@@ -759,6 +768,7 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M4 20 20 4"/></svg>
       </button></form>
     </div>
+    <a class="world-link button" href="./world/index.html">Take the World Tour <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     <nav aria-label="All slides"></nav>
   </dialog>
 </body>

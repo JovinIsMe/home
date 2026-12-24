@@ -14,7 +14,7 @@
   line-height: 1.32;
   letter-spacing: -.007em;
 }
-body::before, header, footer, dialog, .art, .highlights, .actions, .slide:not(.cover), .spark, h1 br, .skip, .pitch {
+body::before, header, footer, dialog, .art, .world-card, .highlights, .actions, .slide:not(.cover), .spark, h1 br, .skip, .pitch {
   display: none;
 }
 .wrap, .hero, .cover, .intro, .resume {

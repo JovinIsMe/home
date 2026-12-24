@@ -298,9 +298,9 @@ test('cover and story layouts keep controls clear and fit each desktop slide on 
   for (const [width, height] of [[320, 568], [360, 740], [375, 812], [390, 844], [430, 932],
     [600, 840], [620, 840], [621, 840], [667, 375], [700, 840], [701, 840], [760, 1024],
     [761, 1024], [768, 1024], [920, 840], [921, 840], [960, 720], [961, 720], [1024, 768],
-    [1080, 720], [1081, 720], [1260, 768], [1261, 768], [1280, 720], [1280, 800],
-    [1366, 768], [1440, 810], [1440, 821], [1440, 900], [1512, 982], [1536, 864], [1600, 900],
-    [1680, 1050], [1728, 950], [1920, 1080], [2560, 1440]]) {
+    [1080, 720], [1120, 720], [1121, 720], [1260, 768], [1261, 768], [1280, 720], [1280, 800],
+    [1366, 768], [1400, 810], [1401, 810], [1440, 810], [1440, 821], [1440, 900], [1512, 982], [1536, 864], [1600, 900],
+    [1680, 1050], [1681, 1050], [1728, 950], [1920, 1080], [2560, 1440]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const layout = await page.evaluate(() => ({
@@ -720,6 +720,27 @@ test('the map leads to a landmark, its orbs and the real section', async t => {
   assert.ok((await saved(page)).seen.includes('orb:writing/retries'));
   await page.getByRole('link', { name: 'Open the essays' }).click();
   await page.waitForURL(site + 'index.html#writing');
+});
+
+test('content added after a visit is flagged in the tour and on the portfolio', async t => {
+  const page = await visit(t, {}, 'world/');
+  await page.getByRole('button', { name: 'Skip and wander' }).click();
+  await tour(page, "store.reach('steps'); store.discover('spot:impact');");
+  // Pretend two orbs didn't exist last time.
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('world-tour:v1'));
+    data.version = 'earlier';
+    data.known = data.known.filter(token => !/impact\/(ci|scale)@/.test(token));
+    localStorage.setItem('world-tour:v1', JSON.stringify(data));
+  });
+  await page.goto(site + 'index.html');
+  assert.equal(await page.locator('.header-row .world-link').getAttribute('data-fresh'), '2');
+  await page.click('.header-row .world-link');
+  await page.locator('.toast', { hasText: '2 new things to find' }).waitFor();
+  assert.match(await page.locator('#stops button', { hasText: 'Pipeline Park' }).getAttribute('aria-label'), /new content, visited/);
+  await tour(page, "store.discover('orb:impact/ci'); store.discover('orb:impact/scale');");
+  assert.ok((await saved(page)).badges.includes('welcome-back'));
+  assert.equal((await saved(page)).fresh.length, 0);
 });
 
 test('the postcard downloads as a picture and starting over clears the passport', async t => {

@@ -1,6 +1,6 @@
 (() => {
   const slides = [...document.querySelectorAll('.slide')];
-  const headerLinks = [...document.querySelectorAll('.header-row nav a, .header-contact')];
+  const headerLinks = [...document.querySelectorAll('.header-row nav a[href^="#"], .header-contact')];
   const sections = headerLinks.map(link => slides.indexOf(document.querySelector(link.hash)));
   const progress = document.querySelector('.progress');
   const index = document.getElementById('index');

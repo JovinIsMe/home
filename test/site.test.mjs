@@ -152,6 +152,25 @@ test('the World Tour is shareable and works from local files', () => {
   }
 });
 
+test('the World Tour is one click from the portfolio', () => {
+  const header = html.split('<nav aria-label="Portfolio">')[1].split('</nav>')[0];
+  assert.ok(header.includes('href="./world/index.html"'));
+  assert.match(header, />World Tour</);
+  // The outline that runs round the link stands still for anyone who prefers that.
+  assert.match(read('styles.css'), /prefers-reduced-motion: no-preference\) \{\s*\.lap rect/);
+  assert.ok(html.split('<dialog id="index"')[1].includes('href="./world/index.html"'));
+  // Small screens have no header links, so the cover carries a card. Workart has one at every size.
+  const card = (source, root) => {
+    const [, link] = source.match(/(<a class="world-link world-card"[^]*?<\/a>)/);
+    assert.ok(link.includes('href="' + root + 'world/index.html"') && link.includes('World Tour'));
+    for (const time of ['day', 'night']) assert.ok(link.includes('src="' + root + 'world/' + time + '.webp"'), time);
+  };
+  card(section('overview'), './');
+  card(read('journal/index.html').split('<section id="workart"')[1].split('</section>')[0], '../');
+  // The portfolio loads the list of places, to flag new ones, and nothing heavier.
+  assert.deepEqual([...html.matchAll(/src="\.\/world\/(\w+)\.js"/g)].map(([, name]) => name), ['manifest', 'progress']);
+});
+
 test('personal stories are linked from the gallery and kept out of the résumé', () => {
   const journal = read('journal/index.html');
   const entries = [...journal.matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id);
