@@ -221,7 +221,7 @@ The manifest has a content hash. When it changes, returning visitors see what is
 - The same card in the journal's Workart entry, at every size.
 - A button in the slide index.
 
-The cards use `day.webp` and `night.webp`, the same view of the tour in each theme. The link preview is `public/previews/world.jpg`. All three were captured from the tour itself. The cards are left out of print, so the résumé isn't affected.
+The cards use `day.webp` and `night.webp`, the same view of the tour in each theme. The link preview is `public/previews/world.jpg`. All three were captured from the tour itself. The label covers the bottom of a card, so the coaster, treehouse and explorer stay in the upper two thirds of its picture. The cards are left out of print, so the résumé isn't affected.
 
 The cover has to fit one screen on common phones and laptops. The browser tests measure this at many sizes, so check them after any change to `.hero`.
 

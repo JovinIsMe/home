@@ -227,7 +227,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 dialog .world-link { position: relative; width: 100%; margin-bottom: 14px; }
 /* A window onto the islands, by day or by night. */
 .world-card { position: relative; display: flex; align-items: flex-end; min-width: 0; }
-.world-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The label covers the bottom of the picture, so keep the top. */
+.world-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .world-card .night, :root[data-theme="dark"] .world-card .day { display: none; }
 :root[data-theme="dark"] .world-card .night { display: block; }
 .world-label {

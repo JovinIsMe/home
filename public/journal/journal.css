@@ -190,6 +190,7 @@
   .contents .mono { grid-column: 1 / -1; }
   .contents a { gap: .55em; }
   .entries h2 { font-size: clamp(34px, 8.5vw, 51px); }
+  .entries .world-card { aspect-ratio: 3 / 2; }
   .journal-end .signoff { font-size: 16px; }
 }
 @media (max-width: 480px) {
