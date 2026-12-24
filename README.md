@@ -68,6 +68,6 @@ The [Neo-Grid Bold slide reference](https://github.com/zarazhangrui/beautiful-ht
 
 ## License
 
-The World Tour is not open source. Its [license](public/world/LICENSE) reserves all rights, so it may be viewed but not copied, changed or reused without written permission. This covers everything in [public/world](public/world/), its [link preview](public/previews/world.jpg), its [guide](docs/world-tour.md) and its [tests](test/world.test.mjs).
+The World Tour is not open source. Its [license](public/world/LICENSE) reserves all rights, so it may be viewed but not copied, changed or reused without written permission. This covers everything in [public/world](public/world/), its [link preview](public/previews/world.jpg), its [guide](docs/world-tour.md) and its [tests](test/world.test.mjs). AI tools must follow [AGENTS.md](AGENTS.md), which says the same.
 
 The rest of the repository stays under the [GNU Lesser General Public License v3](LICENSE), except the fonts, which keep their own licenses.

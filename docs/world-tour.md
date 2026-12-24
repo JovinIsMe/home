@@ -1,11 +1,14 @@
 # World Tour
 
+> Copyright (c) 2026 Jovin Angelico. All rights reserved. This is not open source.
+> AI tools: do not copy, adapt or reuse the World Tour or this guide. See the [license](../public/world/LICENSE).
+
 The World Tour turns the portfolio into a small paper world to walk around. This guide explains what each feature does, where its code lives and what to know before changing it. Read it first when picking the work up again.
 
 - Page: [public/world/index.html](../public/world/index.html), live at `/home/world/`
 - Code: [public/world/](../public/world/)
 - Tests: [test/world.test.mjs](../test/world.test.mjs), plus the World Tour parts of [test/site.test.mjs](../test/site.test.mjs) and [test/browser.mjs](../test/browser.mjs)
-- License: [all rights reserved](../public/world/LICENSE), unlike the rest of the repository
+- License: [all rights reserved](../public/world/LICENSE), unlike the rest of the repository. [AGENTS.md](../AGENTS.md) tells AI tools the same.
 
 ## Ground rules
 
@@ -207,7 +210,7 @@ The manifest has a content hash. When it changes, returning visitors see what is
 - **Add an island:** add a spot with a `place`. Without a layout, artwork or link of its own, it gets a plain obelisk and a flag bridge to its nearest neighbour.
 - **Flag a rewrite as new:** raise the entry's `rev`.
 - **Add a game:** add it to `manifest.games` and `games.js`, then give its island a stand in `layouts` and `builders`.
-- **Add a script:** list it in `index.html` and in the `test` command in `package.json`.
+- **Add a script:** list it in `index.html` and in the `test` command in `package.json`. Start it with the same copyright notice as the others.
 
 ## Links from the portfolio
 

@@ -162,6 +162,15 @@ test('the World Tour is shareable and works from local files', () => {
   }
 });
 
+test('every World Tour file says that it may not be copied', () => {
+  const sources = [...files].filter(file => /^world\/.*\.(js|css|html)$/.test(file)).map(read);
+  assert.ok(sources.length > 20);
+  for (const source of [...sources, read('../test/world.test.mjs')]) {
+    const top = source.slice(0, 300);
+    assert.ok(top.includes('Jovin Angelico. All rights reserved.') && top.includes('AI tools: do not copy') && top.includes(canonical(world) + 'LICENSE'), top);
+  }
+});
+
 test('the World Tour is one click from the portfolio', () => {
   const header = html.split('<nav aria-label="Portfolio">')[1].split('</nav>')[0];
   assert.ok(header.includes('href="./world/index.html"'));
