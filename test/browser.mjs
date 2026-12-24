@@ -810,6 +810,38 @@ test('the postcard downloads as a picture and starting over clears the passport'
   await page.getByRole('heading', { name: 'Welcome, explorer.' }).waitFor();
 });
 
+test('sharing brings both the picture and the text', async t => {
+  const page = await visit(t, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'world/');
+  await skipWelcome(page);
+  // Stand in for the clipboard, the share menu and new tabs.
+  await page.evaluate(() => {
+    window.sent = [];
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async text => { sent.push(text); },
+      write: async ([item]) => { sent.push((await item.getType('image/png')).type); },
+    } });
+    navigator.canShare = () => true;
+    navigator.share = async ({ files, text }) => { sent.push(files[0].type, text); };
+    window.open = url => { sent.push(decodeURIComponent(url)); return {}; };
+  });
+  await page.click('#open-share');
+  assert.equal(await page.locator('#postcard .share-row .button').textContent(), 'Share picture and text');
+  const text = /^I explored 0%[^]*world\/#from=/;
+  for (const [name, first, second] of [
+    ['Share picture and text', /^image\/png$/, text],
+    ['LinkedIn', text, /^https:\/\/www\.linkedin\.com\/.*#from=/],
+    ['X', /^image\/png$/, /^https:\/\/twitter\.com\/.*I explored 0%.*#from=/],
+    ['WhatsApp', /^image\/png$/, /^https:\/\/wa\.me\/.*I explored 0%.*#from=/],
+  ]) {
+    await page.evaluate(() => { sent.length = 0; });
+    await page.locator('#postcard .share-row > *', { hasText: name === 'X' ? /^X/ : name }).click();
+    await page.waitForFunction(() => sent.length === 2);
+    const [one, two] = await page.evaluate(() => sent);
+    assert.match(one, first, name);
+    assert.match(two, second, name);
+  }
+});
+
 test('a mini game opens from its landmark, keeps the best score and hands control back', async t => {
   const page = await visit(t, {}, 'world/');
   await skipWelcome(page);

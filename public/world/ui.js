@@ -33,18 +33,22 @@
   /** Every way to pass on a picture: save, copy, share sheet and social links. */
   function sharing({ canvas, file, words, url, onShared }) {
     const status = make('p', { class: 'mono sent', role: 'status' });
+    const everything = words + '\n' + url;
     let timer = 0;
-    const done = text => {
-      onShared();
+    const say = (text, stay = false) => {
       status.textContent = text;
       clearTimeout(timer);
-      timer = setTimeout(() => { status.textContent = ''; }, 3200);
+      if (!stay) timer = setTimeout(() => { status.textContent = ''; }, 3200);
+    };
+    const done = text => {
+      onShared();
+      say(text);
     };
     const picture = () => new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(), 'image/png'));
-    const field = make('textarea', { readOnly: true, rows: 4, value: words + '\n' + url, 'aria-label': 'Text to share' });
-    const copy = async text => {
+    const field = make('textarea', { readOnly: true, rows: 4, value: everything, 'aria-label': 'Text to share' });
+    const copyText = async () => {
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(everything);
         return true;
       } catch {
         // Leave the text selected, ready to copy by hand.
@@ -53,43 +57,75 @@
         return false;
       }
     };
+    const copyPicture = async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture() })]);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const button = (text, onclick) => make('button', { type: 'button', class: 'tool', onclick }, text);
     const actions = [
-      make('button', { type: 'button', class: 'button', onclick: async () => {
+      button('Download the picture', async () => {
         const link = make('a', { href: URL.createObjectURL(await picture()), download: file() + '.png' });
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 4000);
         done('Picture saved');
-      } }, 'Download the picture'),
-      make('button', { type: 'button', class: 'tool', onclick: async () => done(await copy(field.value) ? 'Text and link copied' : 'Text selected for copying') }, 'Copy text'),
+      }),
+      button('Copy text', async () => done(await copyText() ? 'Text and link copied' : 'Text selected for copying')),
     ];
     if (window.ClipboardItem && navigator.clipboard?.write) {
-      actions.push(make('button', { type: 'button', class: 'tool', onclick: async () => {
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture() })]);
-          done('Picture copied');
-        } catch {
-          status.textContent = 'This browser would rather you download it';
-        }
-      } }, 'Copy picture'));
+      actions.push(button('Copy picture', async () => {
+        if (await copyPicture()) done('Picture copied');
+        else say('This browser would rather you download it');
+      }));
     }
     if (navigator.share) {
-      actions.push(make('button', { type: 'button', class: 'tool', onclick: async () => {
+      const asFile = blob => new File([blob], file() + '.png', { type: 'image/png' });
+      const pictures = navigator.canShare?.({ files: [asFile('')] });
+      const send = button(pictures ? 'Share picture and text' : 'Share text', async () => {
         try {
-          const image = new File([await picture()], file() + '.png', { type: 'image/png' });
-          const files = navigator.canShare?.({ files: [image] }) ? [image] : undefined;
-          await navigator.share({ text: words, url, files });
+          // Apps often drop a separate link when there is a picture, so it goes in the text.
+          await navigator.share(pictures ? { files: [asFile(await picture())], text: everything } : { text: words, url });
           done('Shared');
-        } catch {}
-      } }, 'More…'));
+        } catch (error) {
+          if (error?.name !== 'AbortError') say('Sharing didn’t work. Try copying or downloading instead');
+        }
+      });
+      // On a phone this reaches every app. On a computer it reaches only a few.
+      if (matchMedia('(pointer: coarse)').matches) actions.unshift(send);
+      else actions.push(send);
     }
-    const post = (name, href) => make('a', { class: 'tool', href, target: '_blank', rel: 'noopener', onclick: () => done('Opening ' + name) }, name, icon('up-right'));
+    actions[0].className = 'button';
+
+    // A web link can't carry a picture, and LinkedIn's can't carry text either.
+    // Copy whatever would be left behind, then open the site.
+    const post = (name, href, missing, copy) => {
+      let copied = false;
+      return make('a', { class: 'tool', href, target: '_blank', rel: 'noopener', onclick: async event => {
+        onShared();
+        if (copied) {
+          // The browser held back the new tab last time. This time the link opens it.
+          copied = false;
+          return;
+        }
+        event.preventDefault();
+        const ready = await copy() ? missing + ' copied. Paste it into your post' : 'Add your ' + missing.toLowerCase() + ' to the post yourself';
+        const tab = window.open(href, '_blank');
+        if (tab) tab.opener = null;
+        else copied = true;
+        say(ready + (tab ? '' : '. Press ' + name + ' again to open it'), true);
+      } }, name, icon('up-right'));
+    };
     return [
       make('div', { class: 'share-row' }, ...actions), field,
       make('div', { class: 'share-row' },
-        post('LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)),
-        post('X', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(words) + '&url=' + encodeURIComponent(url)),
-        post('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(words + ' ' + url))),
+        post('LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url), 'Text', copyText),
+        post('X', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(words) + '&url=' + encodeURIComponent(url), 'Picture', copyPicture),
+        post('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(words + ' ' + url), 'Picture', copyPicture)),
       status,
+      make('p', { class: 'mono small' }, 'These sites don’t take pictures from a link. X and WhatsApp open with your text, and your picture is copied, ready to paste. LinkedIn opens with the link, and your text is copied.'),
     ];
   }
 

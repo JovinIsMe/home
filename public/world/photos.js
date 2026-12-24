@@ -261,7 +261,7 @@
         make('div', { class: 'share-row frames', role: 'group', 'aria-label': 'Frame' }, ...styles),
         make('label', { class: 'caption', htmlFor: 'caption' }, make('span', {}, 'Caption'), caption),
         ...ui.sharing({ canvas, file: () => album.file, words: album.words, url: home + share.encode(share.describe(store, manifest)), onShared: () => store.reach('shared') }),
-        make('p', { class: 'mono small' }, 'Photos stay on this device until you save or share them. The LinkedIn, X and WhatsApp buttons send the text and link, so attach the picture yourself.'),
+        make('p', { class: 'mono small' }, 'Photos stay on this device until you save or share them.'),
       );
       dialog.showModal();
       dialog.querySelector('h2').focus({ preventScroll: true });

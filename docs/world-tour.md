@@ -192,6 +192,8 @@ The 100% counts landmarks, orbs, guides and gems. Games and rides are a bonus. B
 
 The postcard is a 1200 × 630 picture with an explorer title, made from how far someone got and the kind of orb they read most. Share links look like `#from=percent.gems.badges.rank.mood`. They hold a few small numbers, are checked strictly and greet whoever opens them.
 
+`sharing()` in `ui.js` makes the buttons under every picture. **Share picture and text** opens the device's own share menu, and comes first on touch screens. The LinkedIn, X and WhatsApp buttons are web links, which can't carry a picture. X and WhatsApp open with the text filled in, and the picture is copied, ready to paste. LinkedIn accepts only the link, so the text is copied instead. If the browser holds back the new tab, a second press opens it. The preview under a shared link is always `public/previews/world.jpg`, because a static site can't draw one for each visitor.
+
 ### Sound
 
 Off until the visitor turns it on. Every sound is synthesized in `audio.js` from one scale, and a failure there never affects anything else.
