@@ -691,6 +691,8 @@ test('Space still plays after clicking a setting', async t => {
 });
 
 // The world draws every frame, so these tests ask the page rather than wait.
+// Its clock slows down with the frame rate, so anything that takes time gets plenty.
+const patient = { timeout: 60000 };
 const tour = (page, code) => page.evaluate('(() => { const { me, map, store, targets, ui } = WorldTour.tour; ' + code + ' })()');
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('world-tour:v1')));
 
@@ -768,13 +770,16 @@ test('a mini game opens from its landmark, keeps the best score and hands contro
   await page.getByRole('button', { name: /^Play Stack It/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Stack It' });
   await dialog.getByRole('button', { name: 'Play', exact: true }).click();
-  // Let go whenever the block is close to the one below.
+  // Line each block up with the one below, then let go.
   await page.waitForFunction(() => {
     const { game } = WorldTour.tour.arcade;
     const { moving, floors } = game.parts;
-    if (moving && Math.abs(moving[moving.axis] - moving.from) < .3) game.press();
+    if (moving) {
+      moving[moving.axis] = moving.from;
+      game.press();
+    }
     return floors.length > 4;
-  });
+  }, null, patient);
   await page.evaluate(() => { WorldTour.tour.arcade.game.over = true; });
   await dialog.getByRole('button', { name: 'Play again' }).waitFor();
   assert.ok((await saved(page)).scores.stack >= 4);
@@ -789,6 +794,7 @@ test('a key held when a mini game pauses is let go', async t => {
   await tour(page, "WorldTour.tour.arcade.open('flight');");
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.keyboard.down(' ');
+  await page.waitForFunction(() => WorldTour.tour.arcade.game.parts.owl.v < 0);
   await page.evaluate(() => dispatchEvent(new Event('blur')));
   await page.keyboard.up(' ');
   await page.getByRole('button', { name: 'Carry on' }).click();
@@ -800,7 +806,7 @@ test('a paper boat goes over the falls and away, with less motion too', async t 
   await page.getByRole('button', { name: 'Skip and wander' }).click();
   await tour(page, "const falls = targets.find(({ kind }) => kind === 'falls'); Object.assign(me, map.nearest(falls.x, falls.y)); WorldTour.tour.act(falls);");
   assert.ok(await tour(page, 'return Boolean(WorldTour.tour.world.boat);'));
-  await page.waitForFunction(() => !WorldTour.tour.world.boat, null, { timeout: 15000 });
+  await page.waitForFunction(() => !WorldTour.tour.world.boat, null, patient);
 });
 
 test('the coaster takes a photo, and the booth frames and saves it', async t => {
@@ -838,7 +844,7 @@ test('the balloon flies, takes photos and lands on solid ground', async t => {
 
 test('the balloon climbs, the jump lands on Powder Peak, and a run down is scored', async t => {
   const page = await visit(t, { reducedMotion: 'no-preference' }, 'world/');
-  page.setDefaultTimeout(30000);
+  page.setDefaultTimeout(patient.timeout);
   await page.getByRole('button', { name: 'Skip and wander' }).click();
   await tour(page, "const pad = targets.find(({ kind }) => kind === 'balloon'); Object.assign(me, map.nearest(pad.x - 1, pad.y + .6)); WorldTour.tour.act(pad);");
   await page.getByRole('button', { name: /^Fly higher/ }).click();
@@ -856,7 +862,7 @@ test('the balloon climbs, the jump lands on Powder Peak, and a run down is score
   await page.keyboard.down('s');
   await page.waitForFunction(() => !WorldTour.tour.me.riding);
   await page.keyboard.up('s');
-  await page.getByText('Coach Waddle, ski patrol').waitFor();
+  await page.locator('#speech', { hasText: 'Coach Waddle, ski patrol' }).waitFor();
   assert.equal(await tour(page, 'return map.zoneAt(me.x, me.y);'), 'lodge');
   const { badges, scores, skied } = await saved(page);
   assert.ok(badges.includes('skydiver') && skied && scores.slope > 0);
