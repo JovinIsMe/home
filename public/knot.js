@@ -3,7 +3,12 @@
 (() => {
   const canvas = document.getElementById('knot');
   const context = canvas.getContext('2d');
-  if (!context) return;
+  if (!context) {
+    // Fall back to the still picture kept for visitors without JavaScript.
+    const still = canvas.nextElementSibling;
+    still.outerHTML = still.textContent;
+    return;
+  }
 
   const button = document.querySelector('.motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

@@ -347,7 +347,6 @@ body::before { position: fixed; z-index: -1; color: light-dark(#000, #fff); opac
 }
 #knot.rendered { touch-action: pan-y; cursor: grab; }
 #knot.rendered:active { cursor: grabbing; }
-#knot.rendered + .poster { display: none; }
 .poster { object-fit: contain; pointer-events: none; }
 .motion { position: absolute; bottom: 6px; right: 6px; }
 .motion .icon { fill: currentColor; stroke: none; width: 20px; height: 20px; }

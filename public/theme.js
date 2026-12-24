@@ -18,15 +18,16 @@
     const saved = localStorage.getItem('ja-theme');
     if (saved === 'light' || saved === 'dark') preference = saved;
   } catch {}
-  if (preference) root.dataset.theme = preference;
+  // Set it now, so that pictures made for the other theme are never fetched.
+  const dark = () => preference ? preference === 'dark' : system.matches;
+  root.dataset.theme = dark() ? 'dark' : 'light';
 
   document.addEventListener('DOMContentLoaded', () => {
     const button = document.querySelector('.theme');
     function apply() {
-      const dark = preference ? preference === 'dark' : system.matches;
-      root.dataset.theme = dark ? 'dark' : 'light';
-      button.querySelector('use').setAttribute('href', dark ? '#sun' : '#moon');
-      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      root.dataset.theme = dark() ? 'dark' : 'light';
+      button.querySelector('use').setAttribute('href', dark() ? '#sun' : '#moon');
+      button.setAttribute('aria-label', dark() ? 'Switch to light mode' : 'Switch to dark mode');
       document.querySelector('meta[name="theme-color"]').content =
         getComputedStyle(root).getPropertyValue('--surface').trim();
     }

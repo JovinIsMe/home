@@ -574,10 +574,31 @@ test('blocked storage and an unavailable canvas preserve navigation, theme switc
   await page.waitForSelector('#ci.active');
 });
 
+test('pictures load only when they are about to be seen', async t => {
+  const phone = { width: 390, height: 844 };
+  for (const [options, expected] of [
+    [{ colorScheme: 'light', viewport: phone }, ['day.webp']],
+    [{ colorScheme: 'dark', viewport: phone }, ['night.webp']],
+    [{ colorScheme: 'dark' }, []],
+  ]) {
+    const page = await visit(t, options);
+    const pictures = [];
+    page.on('response', response => { if (/\.(png|jpg|webp)$/.test(response.url())) pictures.push(response.url().split('/').pop()); });
+    await page.reload();
+    await page.waitForSelector('#knot.rendered');
+    if (expected.length) await page.waitForFunction(name => [...document.images].some(img => img.currentSrc.endsWith(name) && img.naturalWidth), expected[0]);
+    assert.deepEqual(pictures, expected);
+    if (options.viewport) {
+      await page.evaluate(() => document.querySelector('.portrait img').scrollIntoView());
+      await page.waitForFunction(() => document.querySelector('.portrait img').naturalWidth);
+    }
+  }
+});
+
 test('motion preferences and playback controls', async t => {
   const page = await visit(t);
   await page.waitForSelector('#knot.rendered');
-  assert.equal(await page.locator('.poster').isVisible(), false);
+  assert.equal(await page.locator('.poster').count(), 0);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
   const frame = () => page.locator('canvas').evaluate(el => el.toDataURL());
   const first = await frame();
