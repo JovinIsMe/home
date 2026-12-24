@@ -65,3 +65,9 @@ Search crawlers use the [host’s root robots.txt](https://developers.google.com
 ## Design
 
 The [Neo-Grid Bold slide reference](https://github.com/zarazhangrui/beautiful-html-templates/tree/main/templates/neo-grid-bold/) inspired the type, colors and layout. [Space Grotesk](https://fontsource.org/fonts/space-grotesk) and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) are served locally with their [SIL Open Font Licenses](public/fonts/).
+
+## License
+
+The World Tour is not open source. Its [license](public/world/LICENSE) reserves all rights, so it may be viewed but not copied, changed or reused without written permission. This covers everything in [public/world](public/world/), its [link preview](public/previews/world.jpg), its [guide](docs/world-tour.md) and its [tests](test/world.test.mjs).
+
+The rest of the repository stays under the [GNU Lesser General Public License v3](LICENSE), except the fonts, which keep their own licenses.
