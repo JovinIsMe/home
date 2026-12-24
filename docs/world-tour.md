@@ -231,6 +231,15 @@ Many crawlers never run scripts, and the islands are a canvas, so `index.html` a
 
 Only a site's root `robots.txt` counts, and this site has none of its own there, so search engines learn about the sitemap from Google Search Console and Bing Webmaster Tools.
 
+### How updates reach visitors
+
+GitHub Pages lets a browser keep each file for ten minutes. `scripts/build.mjs` adds a hash of the contents to the address of every script and stylesheet, such as `map.js?v=2ea227e73e`. A changed file gets a new address, so a page never mixes new code with old, and unchanged files stay cached. The page itself can be up to ten minutes old, and an open tab changes when it is reloaded. Nobody needs to clear a cache.
+
+- The islands, props and characters are drawn by the scripts, so this covers them too.
+- Link scripts and stylesheets from HTML with a path that starts with a dot. Those are the ones the build looks for.
+- Pictures and fonts keep their addresses. Give a replacement a new file name if it has to show at once.
+- Moving things is safe for saved progress, which goes by id. Renaming an id makes it new again for everyone.
+
 ## Testing
 
 ```sh

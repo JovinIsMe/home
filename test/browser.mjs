@@ -729,6 +729,15 @@ test('E at the arcade cabinet opens Wait for Me!', async t => {
   await page.waitForURL(site + 'wait-for-me/index.html');
 });
 
+test('scripts and styles get a new address whenever they change', async t => {
+  for (const path of ['', 'world/']) {
+    const page = await visit(t, {}, path);
+    const files = await page.evaluate(() => [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(el => el.src || el.href));
+    assert.ok(files.length > 5);
+    for (const file of files) assert.match(file, /\.(js|css)\?v=[0-9a-f]{10}$/);
+  }
+});
+
 test('the map leads to a landmark, its orbs and the real section', async t => {
   const page = await visit(t, {}, 'world/');
   await skipWelcome(page);

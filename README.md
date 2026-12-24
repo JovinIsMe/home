@@ -50,7 +50,7 @@ npm run build
 npm run test:browser
 ```
 
-The build copies the static site into `build/`. The browser tests serve it locally at `/home/` and use Chrome to check navigation, layout, themes, accessibility, motion and downloads. To run the same checks with Playwright’s WebKit or Firefox, install the corresponding browser and select it with `BROWSER_ENGINE=webkit` or `BROWSER_ENGINE=firefox`.
+The build copies the static site into `build/` and adds a version to the address of each script and stylesheet, so an update never needs a hard reload. The browser tests serve it locally at `/home/` and use Chrome to check navigation, layout, themes, accessibility, motion and downloads. To run the same checks with Playwright’s WebKit or Firefox, install the corresponding browser and select it with `BROWSER_ENGINE=webkit` or `BROWSER_ENGINE=firefox`.
 
 ## GitHub Pages
 
