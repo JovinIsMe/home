@@ -8,7 +8,7 @@ The World Tour turns the portfolio into a small paper world to walk around. This
 - Page: [public/world/index.html](../public/world/index.html), live at `/home/world/`
 - Code: [public/world/](../public/world/)
 - Tests: [test/world.test.mjs](../test/world.test.mjs), plus the World Tour parts of [test/site.test.mjs](../test/site.test.mjs) and [test/browser.mjs](../test/browser.mjs)
-- License: [all rights reserved](../public/world/LICENSE), unlike the rest of the repository. [AGENTS.md](../AGENTS.md) tells AI tools the same.
+- License: [all rights reserved](../public/world/LICENSE), like the rest of the repository. [AGENTS.md](../AGENTS.md) tells AI tools the same.
 
 ## Ground rules
 
