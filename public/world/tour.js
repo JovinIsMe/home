@@ -654,7 +654,9 @@
   }
   /** The other thing to do up here. */
   function extra() {
-    if (me.riding === 'balloon') {
+    // Jumping changes what he is riding. One press should not open the parachute too.
+    const { riding } = me;
+    if (riding === 'balloon') {
       if (air.ready) jump();
       else if (!air.craft.high && air.craft.state === 'up') {
         air.climb();
@@ -662,9 +664,9 @@
         ui.announce('Climbing. Head for the ice mountain, and jump once you are high enough.');
       }
     }
-    if (me.riding === 'dive' && dive.pull()) lensman.offer(null);
-    if (me.riding === 'slope') hill.hop();
-    if (me.riding === 'tree' && me.climb === 1) {
+    if (riding === 'dive' && dive.pull()) lensman.offer(null);
+    if (riding === 'slope') hill.hop();
+    if (riding === 'tree' && me.climb === 1) {
       audio.play('bell');
       const { x, y, z, layout } = map.island('principles');
       const [u, v] = layout.props.great;

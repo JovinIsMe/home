@@ -936,6 +936,8 @@ test('the balloon climbs, the jump lands on Powder Peak, and a run down is score
     return Math.hypot(me.x - x, me.y - y) < 4;
   });
   await page.keyboard.press('j');
+  // The parachute waits for a press of its own.
+  await page.waitForFunction(() => WorldTour.tour.dive.jumper.state === 'falling');
   await page.waitForFunction(() => !WorldTour.tour.me.riding);
   assert.equal(await tour(page, 'return map.zoneAt(me.x, me.y);'), 'summit');
   await tour(page, "WorldTour.tour.act(targets.find(({ gear }) => gear === 'ski'));");
