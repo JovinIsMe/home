@@ -226,6 +226,22 @@ test('tall landmarks never stand in front of a bridge', () => {
   }
 });
 
+test('no guide or sign is hidden behind something tall', () => {
+  const map = atlas.create(spots);
+  const flat = (a, b) => [(a - b) * 32, (a + b) * 16];
+  // Half the width and the full height of each one on screen. The balloon parks on the pad.
+  for (const [island, prop, half, tall] of [['contact', 'pad', 85, 300], ['contact', 'lighthouse', 45, 270], ['principles', 'great', 150, 300],
+    ['ai', 'spire', 50, 300], ['cases', 'mast', 30, 270]]) {
+    const { layout } = map.island(island);
+    const [tx, ty] = flat(...layout.props[prop]);
+    for (const name of ['guide', 'sign']) {
+      const [px, py] = flat(...layout[name]);
+      // Leave room for shoulders.
+      assert.ok(py >= ty || Math.abs(px - tx) > half + 20 || py < ty - tall, prop + ' hides the ' + name + ' of ' + island);
+    }
+  }
+});
+
 test('the coaster platform is a step up, and orbs leave it and every bridge free', () => {
   const map = atlas.create(spots);
   const { x, y, z, layout } = map.island('impact');

@@ -164,7 +164,7 @@
   }
 
   if (map.island('contact')) add({
-    x: air.pad.x, y: air.pad.y, box: [100, 270, 100, 40],
+    x: air.pad.x, y: air.pad.y, box: [100, 270, 100, 40], tall: () => air.craft.state === 'home',
     live(pen, env) {
       if (air.craft.state !== 'home') return;
       pen.shade(0, 0, .9);
@@ -1111,7 +1111,7 @@
     const [mx, my] = toScreen(me.x, me.y, me.level + .8);
     const nearer = (item, { index }) => index > self.group.index || (index === self.group.index && item.depth > self.depth + .3);
     const hidden = !flying && !seated() && scene.some(({ group, seen }) => seen.some(item => {
-      if (item.box[1] < 120 || !item.art || !nearer(item, group)) return false;
+      if (item.box[1] < 120 || !(item.art || item.tall?.()) || !nearer(item, group)) return false;
       const [x, y] = toScreen(item.x, item.y, item.alt);
       const [left, top, right] = item.box.map(n => n * view.zoom);
       return mx > x - left * .6 && mx < x + right * .6 && my > y - top * .85 && my < y - 6;

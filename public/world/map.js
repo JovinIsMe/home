@@ -52,7 +52,8 @@
       boxes: [[-2.65, -5.15, 2.9, 2.1]],
     },
     contact: {
-      sign: [-1.9, .2], guide: [.6, -.5],
+      // Pip waits by the mailbox, where the parked balloon can't hide him.
+      sign: [-1.9, .2], guide: [4, -1.2],
       props: { lighthouse: [-3.7, -4.1, 1], mailbox: [3.4, -4.1, .7], boat: [9.4, -.9], pad: [4.2, 3], greeting: [-2.4, 3.2] },
       piers: [[6, .1, 5.2, 1.5]],
       gems: { kraken: { at: [11.9, .85], reach: 1.5 } },
