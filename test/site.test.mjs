@@ -73,6 +73,8 @@ test('the search profile, social preview, sitemap and downloads point to the sam
   assert.ok(html.includes('property="og:url" content="' + homepage + '"'));
   assert.ok(html.includes('property="og:title" content="' + profile.name + '"'));
   assert.match(html, /name="robots" content="index, follow/);
+  // Google checks this again from time to time, so it has to stay.
+  assert.match(html, /<meta name="google-site-verification" content="[\w-]{43}">/);
   assert.match(html, /<meta name="description" content="[^"]*Jovin Angelico[^"]*">/);
   for (const url of person.sameAs) assert.ok(section('contact').includes('href="' + url + '"'));
   for (const url of [person.image, person.subjectOf.url]) {
