@@ -1,5 +1,5 @@
 // Turns a folder of numbered pictures and a WAV into an MP4 (H.264 and AAC).
-// encode <pictures> <sound.wav> <film.mp4> <frames a second>
+// encode <pictures> <sound.wav> <film.mp4> <frames a second> <megabits a second>
 import AVFoundation
 import ImageIO
 
@@ -7,6 +7,7 @@ let arguments = CommandLine.arguments
 let folder = URL(fileURLWithPath: arguments[1])
 let film = URL(fileURLWithPath: arguments[3])
 let rate = Int32(arguments[4])!
+let megabits = Double(arguments[5])!
 let pictures = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
   .filter { $0.pathExtension == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
 let (width, height) = (1920, 1080)
@@ -22,7 +23,7 @@ let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
     AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
   ],
   AVVideoCompressionPropertiesKey: [
-    AVVideoAverageBitRateKey: 12_000_000, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+    AVVideoAverageBitRateKey: Int(megabits * 1_000_000), AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
     AVVideoExpectedSourceFrameRateKey: Int(rate), AVVideoMaxKeyFrameIntervalKey: Int(rate) * 2,
   ],
 ])

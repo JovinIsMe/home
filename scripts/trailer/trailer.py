@@ -5,6 +5,7 @@
     python3 scripts/trailer/trailer.py --only ski,lake  film those shots again, then edit
     python3 scripts/trailer/trailer.py --edit           keep the footage and redo the edit
     python3 scripts/trailer/trailer.py --still 12.5     save one frame of the edit, to check it
+    python3 scripts/trailer/trailer.py --edit --share   also replace the lighter copy on the site and the README's preview
 
 It needs a Mac with Google Chrome and the Xcode command line tools, and nothing
 else. Everything happens on this computer: the pages are served from public/,
@@ -242,6 +243,31 @@ def film(port, site, name, scene, fps, left):
     print(f'  {name}: {total} frames in {time.time() - began:.0f} s', flush=True)
 
 
+def animate(folder, target, fps):
+    """Join WebP pictures into one that moves."""
+    def chunk(name, data):
+        return name + struct.pack('<I', len(data)) + data + b'\0' * (len(data) % 2)
+
+    def small(number):
+        return struct.pack('<I', number)[:3]
+
+    frames = b''
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), 'rb') as file:
+            data = file.read()
+        at, picture = 12, b''
+        while at < len(data):
+            kind, size = data[at:at + 4], struct.unpack('<I', data[at + 4:at + 8])[0]
+            if kind == b'VP8 ':
+                picture = chunk(kind, data[at + 8:at + 8 + size])
+                width, height = (side & 0x3fff for side in struct.unpack('<HH', data[at + 14:at + 18]))
+            at += 8 + size + size % 2
+        frames += chunk(b'ANMF', bytes(6) + small(width - 1) + small(height - 1) + small(round(1000 / fps)) + b'\2' + picture)
+    body = b'WEBP' + chunk(b'VP8X', b'\2' + bytes(3) + small(width - 1) + small(height - 1)) + chunk(b'ANIM', bytes(6)) + frames
+    with open(target, 'wb') as file:
+        file.write(b'RIFF' + struct.pack('<I', len(body)) + body)
+
+
 def edit(port, site, options):
     """Put the shots together, play the music and encode both."""
     os.makedirs(OUT, exist_ok=True)
@@ -280,10 +306,17 @@ def edit(port, site, options):
     # macOS leaves scraps beside a film as it finishes one, so do that out of the way.
     with tempfile.TemporaryDirectory() as folder:
         film = os.path.join(folder, 'trailer.mp4')
-        subprocess.run([encoder, os.path.join(FOOTAGE, 'edit'), os.path.join(FOOTAGE, 'edit.wav'), film, str(options.fps)], check=True)
-        shutil.move(film, video)
+        for target, megabits in [(video, 12)] + [(os.path.join(ROOT, 'public', 'trailer.mp4'), 4.5)] * options.share:
+            subprocess.run([encoder, os.path.join(FOOTAGE, 'edit'), os.path.join(FOOTAGE, 'edit.wav'), film, str(options.fps), str(megabits)], check=True)
+            shutil.move(film, target)
+            print(f'Saved {os.path.relpath(target)} ({os.path.getsize(target) / 1e6:.0f} MB)', flush=True)
     shutil.rmtree(os.path.join(FOOTAGE, 'edit'))
-    print(f'Saved {os.path.relpath(video)} ({os.path.getsize(video) / 1e6:.0f} MB) after {time.time() - began:.0f} s', flush=True)
+    if options.share:
+        shutil.rmtree(os.path.join(FOOTAGE, 'preview'), ignore_errors=True)
+        crew('await Edit.preview(15)')
+        preview = os.path.join(ROOT, 'docs', 'trailer.webp')
+        animate(os.path.join(FOOTAGE, 'preview'), preview, 15)
+        print(f'Saved {os.path.relpath(preview)} ({os.path.getsize(preview) / 1e6:.1f} MB)', flush=True)
 
 
 def main():
@@ -292,6 +325,7 @@ def main():
     options.add_argument('--edit', action='store_true', help='keep the footage')
     options.add_argument('--film', action='store_true', help='stop after filming')
     options.add_argument('--still', type=float, help='save one frame of the edit')
+    options.add_argument('--share', action='store_true', help='replace the copy on the site and the preview in the README')
     options.add_argument('--fps', type=int, default=60)
     options = options.parse_args()
 

@@ -61,6 +61,7 @@
     [39.05, 41.8, ['MEET THE LOCALS.']],
   ];
   const wipes = [8, 10, 24, 42];
+  const highlights = [[2, 3], [8.6, 9.6], [20.3, 21.4], [24.3, 25], [28.2, 29.4], [33, 34], [36.5, 37.6], [39.1, 40], [44.3, 45.3]];
 
   // Footage
 
@@ -333,6 +334,23 @@
         if (cut && typeof cut[2] === 'string') picture(cut[2], frameOf(cut, (i + 3) / fps));
       }
       await Promise.all(sending);
+    },
+    /** A few seconds of highlights, small enough to loop in the README. */
+    async preview(fps) {
+      await ready;
+      const small = Object.assign(document.createElement('canvas'), { width: 800, height: 450 });
+      const pen = small.getContext('2d', { alpha: false });
+      pen.imageSmoothingQuality = 'high';
+      let count = 0;
+      for (const [start, stop] of highlights) {
+        for (let t = start; t < stop - .001; t += 1 / fps) {
+          await draw(t);
+          pen.drawImage(canvas, 0, 0, 800, 450);
+          const blob = await new Promise(resolve => small.toBlob(resolve, 'image/webp', .62));
+          await fetch(`/_footage/preview/${String(count++).padStart(3, '0')}.webp`, { method: 'POST', body: blob });
+        }
+      }
+      return count;
     },
     async sound() {
       // Catches and flips from the bus game, moved to where they land in the cut.
