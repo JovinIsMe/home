@@ -10,7 +10,8 @@ let rate = Int32(arguments[4])!
 let megabits = Double(arguments[5])!
 let pictures = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
   .filter { $0.pathExtension == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
-let (width, height) = (1920, 1080)
+let first = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(pictures[0] as CFURL, nil)!, 0, nil)!
+let (width, height) = (first.width, first.height)
 
 try? FileManager.default.removeItem(at: film)
 let writer = try AVAssetWriter(outputURL: film, fileType: .mp4)

@@ -8,7 +8,7 @@
 
   // The website. These are photographed whole, one frame at a time.
 
-  const page = (path, seconds, options = {}) => ({ path, seconds, page: true, ...options });
+  const page = (path, seconds, options = {}) => ({ path, seconds, page: true, view: Film.vertical ? [432, 768, 2.5] : [1280, 720, 1.5], ...options });
   const press = selector => document.querySelector(selector).click();
   const site = {
     cover: page('index.html', 4.4, { theme: 'light' }),
@@ -22,7 +22,7 @@
       },
     }),
     knot: {
-      path: 'index.html', theme: 'light', seconds: 7,
+      path: 'index.html', theme: 'light', seconds: 7, view: [1280, 720, 1.5],
       async film(name, fps) {
         const knot = document.getElementById('knot');
         Object.assign(knot.style, { position: 'fixed', inset: 0, width: '900px', height: '900px', zIndex: 99 });
@@ -43,12 +43,12 @@
 
   function bus(from, seconds, { flips = [] } = {}) {
     return {
-      path: 'wait-for-me/index.html', theme: 'light', seconds,
+      path: 'wait-for-me/index.html', theme: 'light', seconds, view: [1280, 720, 1.5],
       async film(name, fps) {
         const { course, engine, draw } = window.WaitForMe;
-        const canvas = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 });
+        const [width, height, scale, top] = Film.vertical ? [1080, 1920, 1.9, 540] : [1920, 1080, 2, 0];
+        const canvas = Object.assign(document.createElement('canvas'), { width, height });
         const c = canvas.getContext('2d');
-        c.setTransform(2, 0, 0, 2, 0, 0);
         const renderer = draw.create(c, course);
         const run = engine.createRun(course);
         let clock = 0;
@@ -71,7 +71,14 @@
               if (filming !== null) events.push([filming, event.type]);
             }
           }
+          c.setTransform(scale, 0, 0, scale, 0, top);
           renderer.render(run, { mode: mode(), alpha: spare * engine.RATE, clock, ended, elapsed: dt, reduced: false, tap: false });
+          if (!top) return;
+          // The game is drawn wide. Carry its sky up and its ground down to fill a tall picture.
+          const bottom = top + 540 * scale;
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.drawImage(canvas, 0, top + 1, width, 1, 0, 0, width, top + 1);
+          c.drawImage(canvas, 0, bottom - 2, width, 1, 0, bottom - 1, width, height - bottom + 1);
         }
         while (run.tick < from) move(1 / 60);
         const total = await Film.shoot(name, canvas, seconds, fps, (t, dt) => { filming = t; move(dt); });
@@ -99,7 +106,7 @@
   const on = (island, x, y) => { const middle = T.map.island(island); return [middle.x + x, middle.y + y]; };
   function world(seconds, { theme = 'light', welcome = false, ready = () => {}, act = () => {} } = {}) {
     return {
-      path: 'world/index.html', theme, seconds, view: [1280, 780],
+      path: 'world/index.html', theme, seconds, view: Film.vertical ? [800, 1482, 1.35] : [1280, 780, 1.5],
       async film(name, fps) {
         T = window.WorldTour.tour;
         await wait(300);

@@ -4,6 +4,7 @@
   let now = 0;
   let id = 0;
   const real = performance.now.bind(performance);
+  const refresh = window.requestAnimationFrame.bind(window);
   const started = Date.now();
   const frames = new Map();
   const timers = new Map();
@@ -77,5 +78,8 @@
     return total;
   }
 
-  window.Film = { step, skip, shoot, real, get now() { return now / 1000; } };
+  /** Wait until the screen shows the latest changes. */
+  const painted = () => new Promise(resolve => refresh(() => refresh(resolve)));
+
+  window.Film = { step, skip, shoot, real, painted, get now() { return now / 1000; } };
 })();

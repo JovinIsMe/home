@@ -1,9 +1,12 @@
 // The cut: which shot plays when, the words over it and the cards between.
 (() => {
-  const [W, H] = [1920, 1080];
+  // Opened as edit.html?vertical for phones. `pick` chooses between the two shapes.
+  const vertical = location.search === '?vertical';
+  const pick = (wide, tall) => vertical ? tall : wide;
+  const [W, H] = pick([1920, 1080], [1080, 1920]);
   const [LIME, INK, PAPER] = ['#e2ff3d', '#10110e', '#f6f5ef'];
   const SECONDS = 48;
-  const canvas = document.querySelector('canvas');
+  const canvas = Object.assign(document.querySelector('canvas'), { width: W, height: H });
   const c = canvas.getContext('2d');
   const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -39,26 +42,27 @@
     [41, 42, 'falls', 1.4],
     [42, SECONDS, end],
   ];
-  // Start, end, the lines, and how they look.
+  // Start, end, the lines, and how they look. On a phone the lines can break
+  // elsewhere, and sit clear of the buttons that Reels and TikTok lay on top.
   const words = [
-    [.08, 1.98, ['MOST PORTFOLIOS'], { size: 150, y: 640, paper: INK, ink: PAPER }],
-    [1, 1.98, ['JUST SIT THERE.'], { size: 150, y: 830, paper: INK, ink: PAPER }],
-    [2.12, 3.95, ['THIS ONE', 'DOESN’T.'], { size: 200 }],
-    [4.1, 5.45, ['REAL RESULTS.']],
-    [5.55, 6.95, ['AI ON LIVE TV.']],
-    [7.05, 7.85, ['AND TWO GAMES.']],
+    [.08, 1.98, pick(['MOST PORTFOLIOS'], ['MOST', 'PORTFOLIOS']), { size: pick(150, 160), y: pick(640, 690), paper: INK, ink: PAPER }],
+    [1, 1.98, pick(['JUST SIT THERE.'], ['JUST SIT', 'THERE.']), { size: pick(150, 160), y: pick(830, 1060), paper: INK, ink: PAPER }],
+    [2.12, 3.95, ['THIS ONE', 'DOESN’T.'], { size: 200, y: pick(undefined, 655) }],
+    [4.1, 5.45, pick(['REAL RESULTS.'], ['REAL', 'RESULTS.']), { y: pick(undefined, 550) }],
+    [5.55, 6.95, pick(['AI ON LIVE TV.'], ['AI ON', 'LIVE TV.']), { y: pick(undefined, 550) }],
+    [7.05, 7.85, ['AND TWO GAMES.'], { y: pick(undefined, 288) }],
     [10.35, 11.95, ['ONE BUTTON.']],
     [13, 15.9, ['SIX SCENES.']],
-    [17, 20.4, ['ONE BUS HOME.'], { y: 90 }],
-    [22.5, 23.85, ['NEXT STOP:'], { y: 800 }],
-    [24.2, 25.7, ['WORLD TOUR'], { size: 300, middle: true }],
-    [26, 27.9, ['NINE FLOATING', 'ISLANDS.']],
+    [17, 20.4, pick(['ONE BUS HOME.'], ['ONE BUS', 'HOME.']), { y: pick(90) }],
+    [22.5, 23.85, ['NEXT STOP:'], { y: pick(800) }],
+    [24.2, 25.7, pick(['WORLD TOUR'], ['WORLD', 'TOUR']), { size: 300, middle: true, y: pick(undefined, 240) }],
+    [26, 27.9, pick(['NINE FLOATING', 'ISLANDS.'], ['NINE', 'FLOATING', 'ISLANDS.'])],
     [28.05, 29.95, ['RIDE IT.']],
     [30.05, 31.45, ['FLY IT.']],
-    [31.7, 34.4, ['JUMP OFF IT.']],
+    [31.7, 34.4, ['JUMP OFF IT.'], { y: pick(undefined, 1180) }],
     [34.55, 35.9, ['SKI DOWN IT.']],
-    [36.55, 38.9, ['EXPLORE IT', 'AFTER DARK.'], { y: 90, size: 140 }],
-    [39.05, 41.8, ['MEET THE LOCALS.']],
+    [36.55, 38.9, ['EXPLORE IT', 'AFTER DARK.'], { y: pick(90), size: 140 }],
+    [39.05, 41.8, pick(['MEET THE LOCALS.'], ['MEET', 'THE LOCALS.'])],
   ];
   const wipes = [8, 10, 24, 42];
   const highlights = [[2, 3], [8.6, 9.6], [20.3, 21.4], [24.3, 25], [28.2, 29.4], [33, 34], [36.5, 37.6], [39.1, 40], [44.3, 45.3]];
@@ -124,11 +128,14 @@
   }
   function caption([start, stop, lines, { size = 170, y, middle = false, ...look } = {}], t) {
     if (t < start || t > stop) return;
+    const side = pick(90, 50);
+    type(size);
+    if (vertical) size *= Math.min(1, 900 / Math.max(...lines.map(line => c.measureText(line).width + size * .4)));
     const step = size * 1.09;
-    const top = y ?? (middle ? (H - lines.length * step) / 2 : H - 90 - lines.length * step);
+    const top = y ?? (middle ? (H - lines.length * step) / 2 : pick(H - 90 - lines.length * step, 230));
     lines.forEach((line, i) => {
       type(size);
-      const x = middle ? (W - c.measureText(line).width - size * .4) / 2 : 90;
+      const x = middle ? (W - c.measureText(line).width - size * .4) / 2 : side;
       slab(line, x, top + i * step, size, t - start - i * .09, stop - t, look);
     });
   }
@@ -180,30 +187,32 @@
     // The bus leaves at the first horn, and the words shake as it passes.
     const drive = (t - .82) / .95;
     const jolt = drive > .1 && drive < .9 ? Math.sin(t * 95) * 5 : 0;
-    ['WAIT', 'FOR ME!'].forEach((line, i) => {
-      const age = t - .02 - i * .5;
+    const [left, top, road] = pick([110, 40, 962], [64, 230, 1390]);
+    pick(['WAIT', 'FOR ME!'], ['WAIT', 'FOR', 'ME!']).forEach((line, i) => {
+      const age = t - .02 - i * pick(.5, .25);
       if (age < 0) return;
       type(330);
       c.fillStyle = INK;
       c.save();
       c.beginPath();
-      c.rect(0, 40 + i * 300, W, 320);
+      c.rect(0, top + i * 300, W, 320);
       c.clip();
-      c.fillText(line, 110, 330 + i * 300 + jolt + (1 - back(age / .3)) * 320);
+      c.fillText(line, left, top + 290 + i * 300 + jolt + (1 - back(age / .3)) * 320);
       c.restore();
     });
     c.fillStyle = INK;
-    c.fillRect(0, 962, W, 118);
+    c.fillRect(0, road, W, H - road);
     c.fillStyle = LIME;
-    for (let x = -((t * 300) % 240); x < W; x += 240) c.fillRect(x, 1016, 120, 10);
+    for (let x = -((t * 300) % 240); x < W; x += 240) c.fillRect(x, road + 54, 120, 10);
     if (t > .3) {
       c.globalAlpha = out((t - .3) / .2);
-      ['THE LAST BUS', 'IS LEAVING', 'WITHOUT YOU.'].forEach((line, i) => mono(line, 960, 146 + i * 62, 46, INK));
+      if (vertical) mono('THE LAST BUS IS LEAVING WITHOUT YOU.', 72, 1522, 41, LIME);
+      else ['THE LAST BUS', 'IS LEAVING', 'WITHOUT YOU.'].forEach((line, i) => mono(line, 960, 146 + i * 62, 46, INK));
       c.globalAlpha = 1;
     }
     if (drive > 0) {
       c.save();
-      c.translate(mix(-660, W + 260, clamp(drive) ** 1.35), 606);
+      c.translate(mix(-660, W + 260, clamp(drive) ** 1.35), road - 356);
       c.scale(3.5, 3.5);
       bus(t);
       c.restore();
@@ -215,9 +224,10 @@
     c.fillRect(0, 0, W, H);
     const knot = await footage([0, 6, 'knot', 0], t);
     const grow = mix(.86, 1, out(t / .6)) * (t > 4 ? 1 + .05 * (1 - out((t - 4) / .5)) : 1);
-    c.drawImage(knot, 1474 - 465 * grow, 540 - 465 * grow, 930 * grow, 930 * grow);
+    const [left, name, x0, y0, size] = pick([110, 262, 1474, 540, 930], [64, 880, 600, 540, 760]);
+    c.drawImage(knot, x0 - size / 2 * grow, y0 - size / 2 * grow, size * grow, size * grow);
     c.save();
-    c.translate(110, 110);
+    c.translate(left, pick(110, 230));
     c.scale(1.15, 1.15);
     c.globalAlpha = out(t / .3);
     c.drawImage(mark, 0, 0, 128, 100);
@@ -227,12 +237,12 @@
       c.fillStyle = INK;
       c.save();
       c.beginPath();
-      c.rect(0, 262 + i * 172, W, 184);
+      c.rect(0, name + i * 172, W, 184);
       c.clip();
-      c.fillText(line, 100, 425 + i * 172 + (1 - back((t - .1 - i * .12) / .35)) * 200);
+      c.fillText(line, left - 10, name + 163 + i * 172 + (1 - back((t - .1 - i * .12) / .35)) * 200);
       c.restore();
     });
-    let x = 110;
+    let x = left;
     ['A portfolio.', 'Two games.', 'Nine islands.'].forEach((line, i) => {
       const age = t - 1 - i * .25;
       type(48, 600);
@@ -242,13 +252,13 @@
       if (age < 0) return;
       c.fillStyle = INK;
       c.globalAlpha = out(age / .2);
-      c.fillText(line, at, 722 + (1 - out(age / .25)) * 24);
+      c.fillText(line, at, name + 460 + (1 - out(age / .25)) * 24);
       c.globalAlpha = 1;
     });
-    slab('jovinisme.github.io/home', 110, 772, 80, t - 2, 9, { paper: INK, ink: LIME, tall: 1.2 });
+    slab('jovinisme.github.io/home', left, name + 510, pick(80, 76), t - 2, 9, { paper: INK, ink: LIME, tall: 1.2 });
     if (t > 4) {
       c.globalAlpha = out((t - 4) / .2);
-      mono('PLAY IT IN YOUR BROWSER. FREE, NO SIGN-UP.', 114, 934, 33, INK);
+      mono('PLAY IT IN YOUR BROWSER. FREE, NO SIGN-UP.', left + 4, name + 672, 33, INK);
       c.globalAlpha = 1;
     }
   }
@@ -288,7 +298,7 @@
         cover(image, t < 2 ? 1 + t * .02 : zoom);
         c.filter = 'none';
         if (t >= 2) {
-          const radius = out(age / .4) * 1150;
+          const radius = out(age / .4) * (Math.hypot(W, H) / 2 + 50);
           c.save();
           c.beginPath();
           c.arc(W / 2, H / 2, radius, 0, 7);

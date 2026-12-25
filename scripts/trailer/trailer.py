@@ -6,6 +6,9 @@
     python3 scripts/trailer/trailer.py --edit           keep the footage and redo the edit
     python3 scripts/trailer/trailer.py --still 12.5     save one frame of the edit, to check it
     python3 scripts/trailer/trailer.py --edit --share   also replace the lighter copy on the site and the README's preview
+    python3 scripts/trailer/trailer.py --vertical       the same for Reels and TikTok, saved as trailer/trailer-vertical.mp4
+
+Every option also works with --vertical, which keeps its own footage.
 
 It needs a Mac with Google Chrome and the Xcode command line tools, and nothing
 else. Everything happens on this computer: the pages are served from public/,
@@ -73,7 +76,7 @@ def steady(name, work):
 class Tab:
     """A visible Chrome window, driven over its debugging port."""
 
-    def __init__(self, port, width, height, left=0, scale=1.5):
+    def __init__(self, port, width, height, scale=1, left=0):
         try:
             about = json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/json/version'))
         except OSError:
@@ -203,11 +206,16 @@ def chrome():
     raise RuntimeError('Chrome did not start')
 
 
-def listing(port, site):
+def clock(options):
+    with open(os.path.join(HERE, 'clock.js')) as file:
+        return file.read() + f'\nFilm.vertical = {json.dumps(options.vertical)};'
+
+
+def listing(port, site, options):
     """What scenes.js can film."""
     tab = Tab(port, 800, 600)
     try:
-        tab.call('Page.addScriptToEvaluateOnNewDocument', source=open(os.path.join(HERE, 'clock.js')).read())
+        tab.call('Page.addScriptToEvaluateOnNewDocument', source=clock(options))
         tab.open(site + 'mark.svg')
         tab.run(open(os.path.join(HERE, 'scenes.js')).read())
         return tab.run('return Object.fromEntries(Object.entries(Film.scenes).map(([name, { path, theme, seconds, view, page }]) => [name, { path, theme, seconds, view, page }]))')
@@ -215,24 +223,24 @@ def listing(port, site):
         tab.close()
 
 
-def film(port, site, name, scene, fps, left):
+def film(port, site, name, scene, options, left):
+    fps = options.fps
     folder = os.path.join(FOOTAGE, name)
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
-    width, height = scene.get('view') or (1280, 720)
-    tab = Tab(port, width, height, left)
+    tab = Tab(port, *scene['view'], left)
     began = time.time()
     try:
         tab.call('Emulation.setEmulatedMedia', features=[{'name': 'prefers-color-scheme', 'value': scene['theme']}, {'name': 'prefers-reduced-motion', 'value': 'no-preference'}])
-        for script in ('clock.js', 'tidy.js'):
-            tab.call('Page.addScriptToEvaluateOnNewDocument', source=open(os.path.join(HERE, script)).read())
+        for script in (clock(options), open(os.path.join(HERE, 'tidy.js')).read()):
+            tab.call('Page.addScriptToEvaluateOnNewDocument', source=script)
         tab.open(site + scene['path'])
         tab.run(open(os.path.join(HERE, 'scenes.js')).read())
         if scene.get('page'):
             tab.run(f'await Film.scenes.{name}.ready?.()')
             total = round(scene['seconds'] * fps)
             for i in range(total):
-                tab.run(f'await Film.scenes.{name}.act?.({i / fps}, {1 / fps}); Film.step({1000 / fps})')
+                tab.run(f'await Film.scenes.{name}.act?.({i / fps}, {1 / fps}); Film.step({1000 / fps}); await Film.painted()')
                 shot = tab.call('Page.captureScreenshot', format='jpeg', quality=94)['data']
                 with open(f'{folder}/{i:05}.jpg', 'wb') as file:
                     file.write(base64.b64decode(shot))
@@ -273,9 +281,9 @@ def edit(port, site, options):
     os.makedirs(OUT, exist_ok=True)
 
     def once(work):
-        tab = Tab(port, 1280, 720, scale=1)
+        tab = Tab(port, 1280, 720)
         try:
-            tab.open(site + '_trailer/edit.html')
+            tab.open(site + '_trailer/edit.html' + '?vertical' * options.vertical)
             return tab.run(work)
         finally:
             tab.close()
@@ -285,7 +293,7 @@ def edit(port, site, options):
 
     if options.still is not None:
         crew(f'await Edit.still({options.still})')
-        still = os.path.join(OUT, f'still-{options.still:g}.jpg')
+        still = os.path.join(OUT, f'still-{options.still:g}{"-vertical" * options.vertical}.jpg')
         shutil.copyfile(os.path.join(FOOTAGE, 'still.jpg'), still)
         return print('Saved', os.path.relpath(still))
 
@@ -302,16 +310,17 @@ def edit(port, site, options):
         for job in jobs:
             job.result()
     print(f'  edit: {total} frames in {time.time() - began:.0f} s', flush=True)
-    video = os.path.join(OUT, 'trailer.mp4')
+    name = 'trailer-vertical.mp4' if options.vertical else 'trailer.mp4'
+    video = os.path.join(OUT, name)
     # macOS leaves scraps beside a film as it finishes one, so do that out of the way.
     with tempfile.TemporaryDirectory() as folder:
-        film = os.path.join(folder, 'trailer.mp4')
-        for target, megabits in [(video, 12)] + [(os.path.join(ROOT, 'public', 'trailer.mp4'), 4.5)] * options.share:
+        film = os.path.join(folder, name)
+        for target, megabits in [(video, 12)] + [(os.path.join(ROOT, 'public', name), 4.5)] * options.share:
             subprocess.run([encoder, os.path.join(FOOTAGE, 'edit'), os.path.join(FOOTAGE, 'edit.wav'), film, str(options.fps), str(megabits)], check=True)
             shutil.move(film, target)
             print(f'Saved {os.path.relpath(target)} ({os.path.getsize(target) / 1e6:.0f} MB)', flush=True)
     shutil.rmtree(os.path.join(FOOTAGE, 'edit'))
-    if options.share:
+    if options.share and not options.vertical:
         shutil.rmtree(os.path.join(FOOTAGE, 'preview'), ignore_errors=True)
         crew('await Edit.preview(15)')
         preview = os.path.join(ROOT, 'docs', 'trailer.webp')
@@ -326,8 +335,12 @@ def main():
     options.add_argument('--film', action='store_true', help='stop after filming')
     options.add_argument('--still', type=float, help='save one frame of the edit')
     options.add_argument('--share', action='store_true', help='replace the copy on the site and the preview in the README')
+    options.add_argument('--vertical', action='store_true', help='make the tall version, for phones')
     options.add_argument('--fps', type=int, default=60)
     options = options.parse_args()
+    if options.vertical:
+        global FOOTAGE
+        FOOTAGE += '-vertical'
 
     os.makedirs(FOOTAGE, exist_ok=True)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Server)
@@ -336,12 +349,12 @@ def main():
     port, process = chrome()
     print('Chrome opens a few windows. Leave them open; they close by themselves.', flush=True)
     try:
-        scenes = steady('scenes', lambda: listing(port, site))
+        scenes = steady('scenes', lambda: listing(port, site, options))
         if not options.edit and options.still is None:
             names = options.only.split(',') if options.only else sorted(scenes, key=lambda name: -scenes[name]['seconds'])
             print(f'Filming {len(names)} shots', flush=True)
             with concurrent.futures.ThreadPoolExecutor(4) as crew:
-                jobs = [crew.submit(steady, name, lambda name=name, i=i: film(port, site, name, scenes[name], options.fps, 40 + 120 * (i % 4))) for i, name in enumerate(names)]
+                jobs = [crew.submit(steady, name, lambda name=name, i=i: film(port, site, name, scenes[name], options, 40 + 120 * (i % 4))) for i, name in enumerate(names)]
                 for job in jobs:
                     job.result()
         if options.film:
